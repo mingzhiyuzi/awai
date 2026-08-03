@@ -28,6 +28,10 @@ class FeedFragment : Fragment() {
         get() = requireNotNull(_binding)
 
 
+    private val postAdapter = PostAdapter { postId ->
+        feedViewModel.toggleLike(postId)
+    }
+
     /**
      * Fragment 生命周期
      * onAttach()
@@ -64,6 +68,7 @@ class FeedFragment : Fragment() {
         Log.d(TAG, "View onViewCreated")
         super.onViewCreated(view, savedInstanceState)
         setUpRecyclerView()
+        setUpObservers()
     }
     override fun onStart() {
         super.onStart()
@@ -83,6 +88,7 @@ class FeedFragment : Fragment() {
     }
     override fun onDestroyView() {
         Log.d(TAG, "View onDestroyView")
+        binding.feedRecyclerView.adapter = null
         _binding = null
         super.onDestroyView()
     }
@@ -96,11 +102,18 @@ class FeedFragment : Fragment() {
     }
     // endregion
 
+    // region Observers
+    private fun setUpObservers() {
+        feedViewModel.posts.observe(viewLifecycleOwner) { posts ->
+            postAdapter.submitList(posts)
+        }
+    }
+    // endregion
 
     // region recycleView
     private fun setUpRecyclerView() {
         binding.feedRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.feedRecyclerView.adapter = PostAdapter(feedViewModel.posts)
+        binding.feedRecyclerView.adapter = postAdapter
     }
     // endregion
 

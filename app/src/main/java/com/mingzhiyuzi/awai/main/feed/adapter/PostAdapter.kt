@@ -1,8 +1,12 @@
 package com.mingzhiyuzi.awai.main.feed.adapter
 
+import android.graphics.Color
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.ItemPostImageGridBinding
@@ -10,10 +14,49 @@ import com.mingzhiyuzi.awai.databinding.ItemPostSingleImageBinding
 import com.mingzhiyuzi.awai.databinding.ItemPostTextBinding
 import com.mingzhiyuzi.awai.main.feed.formatter.PostTimeFormatter
 import com.mingzhiyuzi.awai.model.Post
+import androidx.core.graphics.toColorInt
 
-class PostAdapter(
-    private val posts: List<Post>
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+private data class LikePayload(
+    val isLiked: Boolean,
+    val likeCount: Int
+)
+
+private val POST_DIFF_CALLBACK = object : DiffUtil.ItemCallback<Post>() {
+    override fun getChangePayload(
+        oldItem: Post,
+        newItem: Post
+    ): Any? {
+        /**
+         * 若只有isLiked和likeCount发生变化，则返回Payload，否则返回null
+         * 返回Payload表示只刷新isLiked和likeCount，不刷新其他字段
+         * 返回null表示刷新所有字段
+         */
+        val onlyLikeChanged = oldItem.copy(
+            isLiked = newItem.isLiked,
+            likeCount = newItem.likeCount
+        ) == newItem
+
+        return if(onlyLikeChanged) {
+            LikePayload(
+                isLiked = newItem.isLiked,
+                likeCount = newItem.likeCount
+            )
+        }else {
+            null
+        }
+
+    }
+
+    override fun areItemsTheSame(oldItem: Post, newItem: Post): Boolean {
+        return oldItem.id == newItem.id
+    }
+
+    override fun areContentsTheSame(oldItem: Post, newItem: Post): Boolean {
+        return oldItem == newItem
+    }
+}
+
+class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<Post, RecyclerView.ViewHolder>(POST_DIFF_CALLBACK) {
 
     companion object {
         private const val VIEW_POST_TEXT = 0
@@ -26,25 +69,21 @@ class PostAdapter(
         parent: ViewGroup,
         viewType: Int
     ): RecyclerView.ViewHolder {
-        Log.d(
-            TAG,
-            "onCreateViewHolder: viewType=$viewType"
-        )
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             VIEW_POST_TEXT -> {
                 val binding = ItemPostTextBinding.inflate(inflater, parent, false)
-                TextPostViewHolder(binding)
+                TextPostViewHolder(binding, onLikeClick)
             }
 
             VIEW_POST_SINGLE_IMAGE -> {
                 val binding = ItemPostSingleImageBinding.inflate(inflater, parent, false)
-                SingleImagePostViewHolder(binding)
+                SingleImagePostViewHolder(binding, onLikeClick)
             }
 
             VIEW_POST_IMAGE_GRID -> {
                 val binding = ItemPostImageGridBinding.inflate(inflater, parent, false)
-                ImageGridPostViewHolder(binding)
+                ImageGridPostViewHolder(binding, onLikeClick)
             }
 
             else -> throw IllegalArgumentException("Unknown viewType type $viewType")
@@ -55,13 +94,9 @@ class PostAdapter(
         holder: RecyclerView.ViewHolder,
         position: Int
     ) {
-        val post = posts[position]
-        Log.d(
-            TAG,
-            "onBindViewHolder: position=$position, " +
-                    "postId=${post.id}, " +
-                    "holder=${System.identityHashCode(holder)}"
-        )
+        Log.d(TAG, "full bind: ${getItem(position).id}")
+        val post = getItem(position)
+
         when (holder) {
             is TextPostViewHolder -> holder.bind(post)
             is SingleImagePostViewHolder -> holder.bind(post)
@@ -72,28 +107,45 @@ class PostAdapter(
         }
     }
 
-    override fun getItemCount(): Int {
-        return posts.size
+    override fun onBindViewHolder(
+        holder: RecyclerView.ViewHolder,
+        position: Int,
+        payloads: List<Any?>
+    ) {
+
+        val likePayloads = payloads.filterIsInstance<LikePayload>()
+
+        if (
+            likePayloads.isEmpty() ||
+            likePayloads.size != payloads.size
+        ) {
+            onBindViewHolder(holder, position)
+            return
+        }
+
+        // 获取最后一个LikePayload，因为可能点了很多次，只取最后一次结果
+        val lastLikePayload = likePayloads.last()
+        Log.d(TAG, "like payload: ${getItem(position).id}")
+        when (holder) {
+            is TextPostViewHolder -> {
+                holder.bindLike(lastLikePayload.isLiked, lastLikePayload.likeCount)
+            }
+            is SingleImagePostViewHolder -> holder.bindLike(lastLikePayload.isLiked, lastLikePayload.likeCount)
+            is ImageGridPostViewHolder -> holder.bindLike(lastLikePayload.isLiked, lastLikePayload.likeCount)
+            else -> onBindViewHolder(holder, position)
+        }
+
     }
+
 
     // 根据 post 类型返回对应的 viewType
     override fun getItemViewType(position: Int): Int {
-        val post = posts[position]
+        val post = getItem(position)
         return when (post.imageUrls.size) {
             0 -> VIEW_POST_TEXT
             1 -> VIEW_POST_SINGLE_IMAGE
             else -> VIEW_POST_IMAGE_GRID
         }
-    }
-
-    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
-        super.onViewRecycled(holder)
-        Log.d(
-            TAG,
-            "onViewRecycled: " +
-                    "holder=${System.identityHashCode(holder)}, " +
-                    "type=${holder.itemViewType}"
-        )
     }
 
     /**
@@ -103,39 +155,110 @@ class PostAdapter(
      */
     // region viewHolder
     private class TextPostViewHolder(
-        private val binding: ItemPostTextBinding
+        private val binding: ItemPostTextBinding,
+        private val onLikeClick: (postId: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(post: Post) {
             binding.authorNameText.text = post.author.displayName
             binding.createdAtText.text = PostTimeFormatter.format(post.createdAtMillis)
             binding.postContentText.text = post.content
-            binding.likeCountText.text = post.likeCount.toString()
+
+            bindLike(post.isLiked, post.likeCount)
+
+            binding.likeButton.setOnClickListener {
+                onLikeClick(post.id)
+            }
+        }
+        fun bindLike(
+            isLiked: Boolean,
+            likeCount: Int
+        ) {
+
+            binding.likeCountText.text = likeCount.toString()
+
+            binding.likeButton.setColorFilter(
+                if (isLiked) {
+                    ContextCompat.getColor(binding.root.context, R.color.post_like_active)
+                } else {
+                    ContextCompat.getColor(binding.root.context, R.color.post_like_inactive)
+                }
+            )
+
+            binding.likeButton.alpha =
+                if (isLiked) 1f else 0.5f
         }
     }
 
     private class SingleImagePostViewHolder(
-        private val binding: ItemPostSingleImageBinding
+        private val binding: ItemPostSingleImageBinding,
+        private val onLikeClick: (postId: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(post: Post) {
             binding.authorNameText.text = post.author.displayName
             binding.createdAtText.text = PostTimeFormatter.format(post.createdAtMillis)
             binding.postContentText.text = post.content
-            binding.likeCountText.text = post.likeCount.toString()
 
             // 之后使用 Glide 加载 post.imageUrls.first()
             binding.singlePostImage.setImageResource(R.mipmap.ic_launcher)
+
+            bindLike(post.isLiked, post.likeCount)
+
+            binding.likeButton.setOnClickListener {
+                onLikeClick(post.id)
+            }
+        }
+
+        fun bindLike(
+            isLiked: Boolean,
+            likeCount: Int
+        ) {
+            binding.likeCountText.text = likeCount.toString()
+
+            binding.likeButton.setColorFilter(
+                if (isLiked) {
+                    ContextCompat.getColor(binding.root.context, R.color.post_like_active)
+                } else {
+                    ContextCompat.getColor(binding.root.context, R.color.post_like_inactive)
+                }
+            )
+
+            binding.likeButton.alpha =
+                if (isLiked) 1f else 0.5f
         }
     }
 
     private class ImageGridPostViewHolder(
-        private val binding: ItemPostImageGridBinding
+        private val binding: ItemPostImageGridBinding,
+        private val onLikeClick: (postId: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(post: Post) {
             binding.authorNameText.text = post.author.displayName
             binding.createdAtText.text = PostTimeFormatter.format(post.createdAtMillis)
             binding.postContentText.text = post.content
-            binding.likeCountText.text = post.likeCount.toString()
             // 后面实现九宫格时绑定 post.imageUrls
+
+            bindLike(post.isLiked, post.likeCount)
+
+            binding.likeButton.setOnClickListener {
+                onLikeClick(post.id)
+            }
+        }
+        fun bindLike(
+            isLiked: Boolean,
+            likeCount: Int
+        ) {
+            binding.likeCountText.text = likeCount.toString()
+
+            binding.likeButton.setColorFilter(
+                if (isLiked) {
+                    ContextCompat.getColor(binding.root.context, R.color.post_like_active)
+                } else {
+                    ContextCompat.getColor(binding.root.context, R.color.post_like_inactive)
+                }
+            )
+
+            binding.likeButton.alpha =
+                if (isLiked) 1f else 0.5f
         }
     }
     // endregion
