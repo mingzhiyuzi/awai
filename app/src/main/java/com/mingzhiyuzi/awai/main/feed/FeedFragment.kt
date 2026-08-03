@@ -8,7 +8,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
+import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
 
 /**
  * 动态页面
@@ -24,21 +26,6 @@ class FeedFragment : Fragment() {
     private var _binding: FragmentFeedBinding? = null
     private val binding: FragmentFeedBinding
         get() = requireNotNull(_binding)
-
-
-
-    private fun setupListeners() {
-        binding.feedRefreshButton.setOnClickListener {
-            feedViewModel.refreshFeed()
-        }
-    }
-
-    private fun setupObservers() {
-        feedViewModel.uiState.observe(viewLifecycleOwner) { uiState ->
-            binding.feedStatusText.text = uiState.statusMessage
-            binding.feedRefreshCountText.text = uiState.refreshCount.toString()
-        }
-    }
 
 
     /**
@@ -76,8 +63,7 @@ class FeedFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         Log.d(TAG, "View onViewCreated")
         super.onViewCreated(view, savedInstanceState)
-        setupListeners()
-        setupObservers()
+        setUpRecyclerView()
     }
     override fun onStart() {
         super.onStart()
@@ -109,5 +95,15 @@ class FeedFragment : Fragment() {
         super.onDetach()
     }
     // endregion
+
+
+    // region recycleView
+    private fun setUpRecyclerView() {
+        binding.feedRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.feedRecyclerView.adapter = PostAdapter(feedViewModel.posts)
+    }
+    // endregion
+
+
 
 }

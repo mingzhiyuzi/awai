@@ -54,4 +54,7 @@ dependencies {
     // fragment-ktx
     implementation(libs.androidx.fragment.ktx)
 
+    // recyclerview
+    implementation(libs.androidx.recyclerview)
+
 }

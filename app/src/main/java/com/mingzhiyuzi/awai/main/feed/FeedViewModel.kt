@@ -1,27 +1,30 @@
 package com.mingzhiyuzi.awai.main.feed
 
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.mingzhiyuzi.awai.main.feed.data.FeedMockDataStore
+import com.mingzhiyuzi.awai.model.Post
 
 class FeedViewModel : ViewModel() {
-
-    private val _uiState = MutableLiveData(FeedUiState())
-    val uiState: LiveData<FeedUiState> = _uiState
 
     companion object {
         private const val TAG = "FeedViewModel"
     }
 
-    fun refreshFeed() {
-        val currentState = _uiState.value ?: FeedUiState()
 
-        _uiState.value = currentState.copy(
-            refreshCount = currentState.refreshCount.plus(1),
-            statusMessage = "刷新成功"
-        )
+    private val feedDataStore = FeedMockDataStore()
 
+    val originalPosts: List<Post> = feedDataStore.createPosts()
+    val posts: List<Post> = buildList {
+        repeat(5) { groupIndex ->
+            originalPosts.forEach { post ->
+                add(
+                    post.copy(
+                        id = post.id + groupIndex * 1000
+                    )
+                )
+            }
+        }
     }
 
     // region ViewModel 生命周期

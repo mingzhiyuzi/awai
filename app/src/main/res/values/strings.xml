@@ -26,4 +26,8 @@
 
     <string name="debug_login_phone">13800138000</string>
     <string name="debug_login_password">123456</string>
+    <string name="post_like">点赞</string>
+    <string name="post_author_avatar">动态作者头像</string>
+    <string name="post_image">动态图片</string>
+    <string name="post_image_grid">动态图片列表</string>
 </resources>
