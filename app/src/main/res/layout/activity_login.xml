@@ -35,7 +35,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="phone"
-            android:text="@string/login_phone_sample"/>
+            android:text="@string/debug_login_phone"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -54,7 +54,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="textPassword"
-            android:text="@string/login_password_sample"/>
+            android:text="@string/debug_login_password"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 

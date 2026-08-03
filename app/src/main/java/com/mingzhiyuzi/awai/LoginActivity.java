@@ -55,17 +55,17 @@ public class LoginActivity extends AppCompatActivity {
         String phone = getInputText(phoneEditText).trim();
         String password = getInputText(passwordEditText).trim();
         if(phone.isEmpty()){
-            binding.phoneInputLayout.setError("请输入手机号");
+            binding.phoneInputLayout.setError(getString(R.string.login_phone_empty));
             return;
         }
         if(password.isEmpty()){
-            binding.passwordInputLayout.setError("请输入密码");
+            binding.passwordInputLayout.setError(getString(R.string.login_password_empty));
             return;
         }
         if(!phone.matches("\\d{11}")){
-            binding.phoneInputLayout.setError("请输入正确的手机号 11位数字哦");
+            binding.phoneInputLayout.setError(getString(R.string.login_phone_invalid));
         }else if(password.length() < 6){
-            binding.passwordInputLayout.setError("请输入正确的密码，不少于6位");
+            binding.passwordInputLayout.setError(getString(R.string.login_password_too_short));
         }else {
             // 登录成功，防止重复点击
             binding.loginButton.setEnabled(false);

@@ -3,15 +3,12 @@ package com.mingzhiyuzi.awai.main.message
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.Message
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentMessageBinding
-import kotlinx.coroutines.Runnable
 
 /**
  * 消息页面
@@ -23,18 +20,15 @@ class MessageFragment : Fragment() {
     private val binding: FragmentMessageBinding
         get() = requireNotNull(_binding)
 
-    private val mHandler = Handler(Looper.getMainLooper())
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val incomingMessageRunnable = Runnable {
         unreadMessageCount++
-        binding.unreadMessageCountText.text = getString(R.string.unread_message_count, unreadMessageCount)
+        binding.unreadMessageCountText.text =
+            getString(R.string.unread_message_count, unreadMessageCount)
         binding.messageStatusText.text = getString(R.string.message_received)
     }
 
     private var unreadMessageCount = 0
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -52,12 +46,17 @@ class MessageFragment : Fragment() {
     }
 
     private fun initView() {
-        binding.unreadMessageCountText.text = getString(R.string.unread_message_count, unreadMessageCount)
+        binding.unreadMessageCountText.text =
+            getString(R.string.unread_message_count, unreadMessageCount)
     }
 
     private fun initListeners() {
         binding.messageReceiveButton.setOnClickListener {
-            mHandler.postDelayed(incomingMessageRunnable, 2000)
+            // 加载中消息提示
+            binding.messageStatusText.text =
+                getString(R.string.message_waiting)
+
+            mainHandler.postDelayed(incomingMessageRunnable, 2000)
         }
         binding.messageCancelButton.setOnClickListener {
             cancelIncomingMessage()
@@ -67,7 +66,7 @@ class MessageFragment : Fragment() {
 
     // region handler
     private fun cancelIncomingMessage() {
-        mHandler.removeCallbacks(incomingMessageRunnable)
+        mainHandler.removeCallbacks(incomingMessageRunnable)
     }
     // endregion
 
