@@ -1,6 +1,8 @@
 package com.mingzhiyuzi.awai
 
 import android.os.Bundle
+import android.os.PersistableBundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -18,31 +20,12 @@ class MainActivity : AppCompatActivity() {
         private const val FEED_TAG = "feed"
         private const val MESSAGE_TAG = "message"
         private const val PROFILE_TAG = "profile"
+        private const val TAG = "MainActivity"
     }
 
     private lateinit var binding: ActivityMainBinding
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
 
-        // 添加底部导航栏
-        setupBottomNavigation()
-
-        // 设备旋转后，FragmentManager 会自动恢复原来的 Fragment，无需手动添加
-        if(savedInstanceState == null) {
-            // 为空说明是第一次创建，若不为空，说明是恢复状态，不需添加底部导航栏
-            showFragment(FEED_TAG)
-        }
-
-    }
 
 
     // region 底部导航栏
@@ -108,6 +91,70 @@ class MainActivity : AppCompatActivity() {
         MESSAGE_TAG -> MessageFragment()
         PROFILE_TAG -> ProfileFragment()
         else -> error("未知的 Fragment tag: $tag")
+    }
+    // endregion
+
+    // region Activity生命周期
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Log.d(TAG, "onCreate")
+        enableEdgeToEdge()
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        // 添加底部导航栏
+        setupBottomNavigation()
+
+        // 设备旋转后，FragmentManager 会自动恢复原来的 Fragment，无需手动添加
+        if(savedInstanceState == null) {
+            // 为空说明是第一次创建，若不为空，说明是恢复状态，不需添加底部导航栏
+            showFragment(FEED_TAG)
+        }
+
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG, "onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d(TAG, "onResume")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d(TAG, "onPause")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG, "onDestroy")
+    }
+
+    override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
+        super.onSaveInstanceState(outState, outPersistentState)
+        Log.d(TAG, "onSaveInstanceState")
+    }
+
+    override fun onRestoreInstanceState(
+        savedInstanceState: Bundle?,
+        persistentState: PersistableBundle?
+    ) {
+        super.onRestoreInstanceState(savedInstanceState, persistentState)
+        Log.d(TAG, "onRestoreInstanceState")
     }
     // endregion
 
