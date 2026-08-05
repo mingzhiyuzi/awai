@@ -57,4 +57,7 @@ dependencies {
     // recyclerview
     implementation(libs.androidx.recyclerview)
 
+    // glide
+    implementation(libs.glide)
+
 }

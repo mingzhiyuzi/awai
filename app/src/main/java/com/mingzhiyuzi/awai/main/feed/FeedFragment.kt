@@ -6,9 +6,11 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
 import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
 
@@ -28,9 +30,14 @@ class FeedFragment : Fragment() {
         get() = requireNotNull(_binding)
 
 
-    private val postAdapter = PostAdapter { postId ->
-        feedViewModel.toggleLike(postId)
-    }
+    private val postAdapter = PostAdapter(
+        onLikeClick = { postId ->
+            feedViewModel.toggleLike(postId)
+        },
+        onImageClick = { postId, index ->
+            Toast.makeText(requireContext(), getString(R.string.post_image_clicked, postId, index+1), Toast.LENGTH_SHORT).show()
+        }
+    )
 
     /**
      * Fragment 生命周期

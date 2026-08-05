@@ -1,6 +1,5 @@
 package com.mingzhiyuzi.awai.main.feed.adapter
 
-import android.graphics.Color
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -8,13 +7,13 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.ItemPostImageGridBinding
 import com.mingzhiyuzi.awai.databinding.ItemPostSingleImageBinding
 import com.mingzhiyuzi.awai.databinding.ItemPostTextBinding
 import com.mingzhiyuzi.awai.main.feed.formatter.PostTimeFormatter
 import com.mingzhiyuzi.awai.model.Post
-import androidx.core.graphics.toColorInt
 
 private data class LikePayload(
     val isLiked: Boolean,
@@ -36,12 +35,12 @@ private val POST_DIFF_CALLBACK = object : DiffUtil.ItemCallback<Post>() {
             likeCount = newItem.likeCount
         ) == newItem
 
-        return if(onlyLikeChanged) {
+        return if (onlyLikeChanged) {
             LikePayload(
                 isLiked = newItem.isLiked,
                 likeCount = newItem.likeCount
             )
-        }else {
+        } else {
             null
         }
 
@@ -56,7 +55,11 @@ private val POST_DIFF_CALLBACK = object : DiffUtil.ItemCallback<Post>() {
     }
 }
 
-class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<Post, RecyclerView.ViewHolder>(POST_DIFF_CALLBACK) {
+class PostAdapter(
+    private val onLikeClick: (postId: Int) -> Unit,
+    private val onImageClick: (postId: Int, index: Int) -> Unit
+) :
+    ListAdapter<Post, RecyclerView.ViewHolder>(POST_DIFF_CALLBACK) {
 
     companion object {
         private const val VIEW_POST_TEXT = 0
@@ -83,7 +86,7 @@ class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<
 
             VIEW_POST_IMAGE_GRID -> {
                 val binding = ItemPostImageGridBinding.inflate(inflater, parent, false)
-                ImageGridPostViewHolder(binding, onLikeClick)
+                ImageGridPostViewHolder(binding, onLikeClick, onImageClick)
             }
 
             else -> throw IllegalArgumentException("Unknown viewType type $viewType")
@@ -130,8 +133,17 @@ class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<
             is TextPostViewHolder -> {
                 holder.bindLike(lastLikePayload.isLiked, lastLikePayload.likeCount)
             }
-            is SingleImagePostViewHolder -> holder.bindLike(lastLikePayload.isLiked, lastLikePayload.likeCount)
-            is ImageGridPostViewHolder -> holder.bindLike(lastLikePayload.isLiked, lastLikePayload.likeCount)
+
+            is SingleImagePostViewHolder -> holder.bindLike(
+                lastLikePayload.isLiked,
+                lastLikePayload.likeCount
+            )
+
+            is ImageGridPostViewHolder -> holder.bindLike(
+                lastLikePayload.isLiked,
+                lastLikePayload.likeCount
+            )
+
             else -> onBindViewHolder(holder, position)
         }
 
@@ -159,6 +171,14 @@ class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<
         private val onLikeClick: (postId: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(post: Post) {
+
+            Glide.with(binding.avatarImage)
+                .load(post.author.avatarUrl)
+                .placeholder(R.mipmap.ic_launcher)
+                .error(R.mipmap.ic_launcher)
+                .circleCrop()
+                .into(binding.avatarImage)
+
             binding.authorNameText.text = post.author.displayName
             binding.createdAtText.text = PostTimeFormatter.format(post.createdAtMillis)
             binding.postContentText.text = post.content
@@ -169,6 +189,7 @@ class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<
                 onLikeClick(post.id)
             }
         }
+
         fun bindLike(
             isLiked: Boolean,
             likeCount: Int
@@ -194,12 +215,25 @@ class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<
         private val onLikeClick: (postId: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(post: Post) {
+
+            Glide.with(binding.avatarImage)
+                .load(post.author.avatarUrl)
+                .placeholder(R.mipmap.ic_launcher)
+                .error(R.mipmap.ic_launcher)
+                .circleCrop()
+                .into(binding.avatarImage)
+
             binding.authorNameText.text = post.author.displayName
             binding.createdAtText.text = PostTimeFormatter.format(post.createdAtMillis)
             binding.postContentText.text = post.content
 
             // 之后使用 Glide 加载 post.imageUrls.first()
-            binding.singlePostImage.setImageResource(R.mipmap.ic_launcher)
+            Glide.with(binding.singlePostImage)
+                .load(post.imageUrls.first())
+                .placeholder(R.mipmap.ic_launcher)
+                .error(R.mipmap.ic_launcher)
+                .centerCrop()
+                .into(binding.singlePostImage)
 
             bindLike(post.isLiked, post.likeCount)
 
@@ -229,13 +263,25 @@ class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<
 
     private class ImageGridPostViewHolder(
         private val binding: ItemPostImageGridBinding,
-        private val onLikeClick: (postId: Int) -> Unit
+        private val onLikeClick: (postId: Int) -> Unit,
+        private val onImageClick: (postId:Int, index: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(post: Post) {
+
+            Glide.with(binding.avatarImage)
+                .load(post.author.avatarUrl)
+                .placeholder(R.mipmap.ic_launcher)
+                .error(R.mipmap.ic_launcher)
+                .circleCrop()
+                .into(binding.avatarImage)
+
             binding.authorNameText.text = post.author.displayName
             binding.createdAtText.text = PostTimeFormatter.format(post.createdAtMillis)
             binding.postContentText.text = post.content
-            // 后面实现九宫格时绑定 post.imageUrls
+
+            binding.postImageGrid.setImageUrls(post.imageUrls) { index ->
+                onImageClick(post.id, index)
+            }
 
             bindLike(post.isLiked, post.likeCount)
 
@@ -243,6 +289,7 @@ class PostAdapter(private val onLikeClick: (postId: Int) -> Unit) : ListAdapter<
                 onLikeClick(post.id)
             }
         }
+
         fun bindLike(
             isLiked: Boolean,
             likeCount: Int

@@ -66,25 +66,17 @@
             app:layout_constraintTop_toBottomOf="@id/headerBottomBarrier"
             tools:text="如果穿越到战国时代，我大概当不了军师，只想在城下町开一家按时打烊的茶屋。" />
 
-        <FrameLayout
-            android:id="@+id/postImageGridContainer"
+        <com.mingzhiyuzi.awai.widget.NineGridLayout
+            android:id="@+id/postImageGrid"
             android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:contentDescription="@string/post_image_grid"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/postContentText"
-            tools:background="#E0E0E0">
+            app:layout_constraintTop_toBottomOf="@id/postContentText"/>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                tools:text="九宫格图片区域" />
 
-        </FrameLayout>
 
         <ImageButton
             android:id="@+id/likeButton"
@@ -97,7 +89,7 @@
             android:src="@drawable/ic_like_36"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/postImageGridContainer" />
+            app:layout_constraintTop_toBottomOf="@id/postImageGrid" />
 
 
         <TextView
