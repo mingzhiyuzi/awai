@@ -32,4 +32,7 @@
     <string name="post_image_grid">动态图片列表</string>
     <string name="post_image_position">动态图片，第 %1$d 张</string>
     <string name="post_image_clicked">点击了动态 %1$d 的第 %2$d 张图片</string>
+
+    <string name="feed_load_more_failed">加载失败</string>
+    <string name="retry">重试</string>
 </resources>

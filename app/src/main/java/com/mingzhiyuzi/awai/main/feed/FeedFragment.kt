@@ -7,9 +7,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
 import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
@@ -76,6 +78,8 @@ class FeedFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setUpRecyclerView()
         setUpObservers()
+        setUpRefresh()
+        setUpClicks()
     }
     override fun onStart() {
         super.onStart()
@@ -109,18 +113,73 @@ class FeedFragment : Fragment() {
     }
     // endregion
 
-    // region Observers
+    // region init
     private fun setUpObservers() {
-        feedViewModel.posts.observe(viewLifecycleOwner) { posts ->
-            postAdapter.submitList(posts)
+        feedViewModel.uiState.observe(viewLifecycleOwner) { state ->
+            postAdapter.submitList(state.posts)
+
+            binding.initialLoadingProgress.isVisible = state.isInitialLoading
+
+            binding.feedRecyclerView.isVisible = !state.isInitialLoading
+
+            binding.feedSwipeRefreshLayout.isRefreshing = state.isRefreshing
+
+            binding.loadMoreProgress.isVisible = state.isLoadingMore
+
+            binding.loadMoreRetryButton.isVisible = state.loadError == FeedLoadError.LOAD_MORE
+
+            Log.d(
+                TAG,
+                "posts=${state.posts.size}, " +
+                        "initialLoading=${state.isInitialLoading}, " +
+                        "refreshing=${state.isRefreshing}, " +
+                        "loadingMore=${state.isLoadingMore}, " +
+                        "hasMore=${state.hasMore}"
+            )
+        }
+    }
+
+    private fun setUpRefresh() {
+        binding.feedSwipeRefreshLayout.setOnRefreshListener {
+            feedViewModel.refresh()
+        }
+    }
+
+    private fun setUpClicks() {
+        binding.loadMoreRetryButton.setOnClickListener {
+            feedViewModel.retryLoadMore()
         }
     }
     // endregion
 
     // region recycleView
     private fun setUpRecyclerView() {
-        binding.feedRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        val layoutManager = LinearLayoutManager(requireContext())
+        binding.feedRecyclerView.layoutManager = layoutManager
         binding.feedRecyclerView.adapter = postAdapter
+        binding.feedRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                if (dy <= 0) {
+                    return
+                }
+
+
+                val lastVisiblePosition =
+                    layoutManager.findLastVisibleItemPosition()
+
+                val itemCount = layoutManager.itemCount
+                val preloadThreshold = 1
+
+                if (
+                    itemCount > 0 &&
+                    lastVisiblePosition >= itemCount - 1 - preloadThreshold
+                ) {
+                    feedViewModel.loadMore()
+                }
+
+            }
+        })
     }
     // endregion
 

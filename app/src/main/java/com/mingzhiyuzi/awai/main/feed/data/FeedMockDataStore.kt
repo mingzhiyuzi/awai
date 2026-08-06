@@ -3,6 +3,11 @@ package com.mingzhiyuzi.awai.main.feed.data
 import com.mingzhiyuzi.awai.model.Post
 import com.mingzhiyuzi.awai.model.User
 
+data class FeedPage(
+    val posts: List<Post>,
+    val hasMore: Boolean
+)
+
 class FeedMockDataStore {
 
     private val nowMillis = System.currentTimeMillis()
@@ -11,8 +16,9 @@ class FeedMockDataStore {
     private val hourMillis = 60 * minuteMillis
     private val dayMillis = 24 * hourMillis
 
+    private var shouldFailNextLoadMore = true
 
-    fun createPosts(): List<Post> {
+    private fun createPosts(): List<Post> {
         val castleWalker = User(
             id = 1,
             phone = "18800000001",
@@ -84,4 +90,37 @@ class FeedMockDataStore {
             )
         )
     }
+
+    fun loadPage(
+        page: Int,
+        pageSize: Int
+    ): FeedPage {
+
+        if (page == 2 && shouldFailNextLoadMore) {
+            shouldFailNextLoadMore = false
+            throw IllegalStateException("模拟加载更多失败")
+        }
+
+        val allPosts = createPosts()
+
+        val fromIndex = (page - 1) * pageSize
+
+        if (fromIndex >= allPosts.size) {
+            return FeedPage(
+                posts = emptyList(),
+                hasMore = false
+            )
+        }
+
+        val toIndex = minOf(
+            fromIndex + pageSize,
+            allPosts.size
+        )
+
+        return FeedPage(
+            posts = allPosts.subList(fromIndex, toIndex),
+            hasMore = toIndex < allPosts.size
+        )
+    }
+
 }

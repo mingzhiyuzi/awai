@@ -15,7 +15,10 @@ fragmentKtx = "1.8.9"
 recyclerview = "1.4.0"
 # glide
 glide = "5.0.7"
-
+# lifecycle
+lifecycle = "2.11.0"
+# swipeRefreshLayout
+swipeRefreshLayout = "1.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -36,6 +39,11 @@ androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview"
 # glide
 glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
 
+# lifecycle
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+
+# swipeRefreshLayout
+androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swipeRefreshLayout" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

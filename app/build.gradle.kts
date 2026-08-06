@@ -60,4 +60,10 @@ dependencies {
     // glide
     implementation(libs.glide)
 
+    // lifecycle
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+
+    // swipeRefreshLayout
+    implementation(libs.androidx.swiperefreshlayout)
+
 }
