@@ -40,11 +40,36 @@ public class LoginActivity extends AppCompatActivity {
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         EdgeToEdge.enable(this);
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
+        // “保存 XML初始 Padding，再叠加系统 Insets”是 View体系处理 Edge-to-Edge 的主流正确实践
+        int initialPaddingLeft =
+                binding.main.getPaddingLeft();
+        int initialPaddingTop =
+                binding.main.getPaddingTop();
+        int initialPaddingRight =
+                binding.main.getPaddingRight();
+        int initialPaddingBottom =
+                binding.main.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(
+                binding.main,
+                (v, insets) -> {
+                    Insets systemBars =
+                            insets.getInsets(
+                                    WindowInsetsCompat.Type.systemBars()
+                            );
+
+                    v.setPadding(
+                            initialPaddingLeft + systemBars.left,
+                            initialPaddingTop + systemBars.top,
+                            initialPaddingRight + systemBars.right,
+                            initialPaddingBottom + systemBars.bottom
+                    );
+
+                    return insets;
+                }
+        );
+
         initView();
         initListeners();
 
