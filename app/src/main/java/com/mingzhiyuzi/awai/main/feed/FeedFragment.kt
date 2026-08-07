@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.mingzhiyuzi.awai.AwaiApplication
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
 import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
@@ -27,7 +28,10 @@ class FeedFragment : Fragment() {
     }
 
     private val feedViewModel: FeedViewModel by viewModels {
-        FeedViewModel.Factory(FeedRepository())
+
+        val application = requireActivity().application as AwaiApplication
+
+        FeedViewModel.Factory(application.appContainer.feedRepository)
     }
 
     private var _binding: FragmentFeedBinding? = null

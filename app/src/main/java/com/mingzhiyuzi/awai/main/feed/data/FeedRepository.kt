@@ -1,11 +1,10 @@
 package com.mingzhiyuzi.awai.main.feed.data
 
 import com.mingzhiyuzi.awai.main.feed.data.remote.FeedApi
-import com.mingzhiyuzi.awai.main.feed.data.remote.NetworkClient
 import com.mingzhiyuzi.awai.main.feed.data.remote.toPost
 
 class FeedRepository(
-    private val feedApi: FeedApi = NetworkClient.feedApi
+    private val feedApi: FeedApi
 ) {
 
     suspend fun loadPage(

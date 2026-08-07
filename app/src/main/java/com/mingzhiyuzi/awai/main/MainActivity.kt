@@ -1,4 +1,4 @@
-package com.mingzhiyuzi.awai
+package com.mingzhiyuzi.awai.main
 
 import android.os.Bundle
 import android.util.Log
@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
+import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.ActivityMainBinding
 import com.mingzhiyuzi.awai.main.feed.FeedFragment
 import com.mingzhiyuzi.awai.main.message.MessageFragment

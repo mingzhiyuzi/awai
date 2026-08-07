@@ -1,4 +1,4 @@
-package com.mingzhiyuzi.awai;
+package com.mingzhiyuzi.awai.login;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -11,10 +11,15 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.mingzhiyuzi.awai.AwaiApplication;
+import com.mingzhiyuzi.awai.data.session.SessionStorage;
+import com.mingzhiyuzi.awai.main.MainActivity;
+import com.mingzhiyuzi.awai.R;
 import com.mingzhiyuzi.awai.databinding.ActivityLoginBinding;
 
 public class LoginActivity extends AppCompatActivity {
 
+    private SessionStorage sessionStorage;
 
     private ActivityLoginBinding binding;
     private TextInputEditText phoneEditText;
@@ -23,6 +28,15 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // 检查是否有登录状态，若已存在token，直接跳转到主界面
+        AwaiApplication application = (AwaiApplication) getApplication();
+        sessionStorage = application.getAppContainer().getSessionStorage();
+        if(sessionStorage.hasAccessToken()){
+            navigateToMainActivity();
+            return;
+        }
+
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         EdgeToEdge.enable(this);
         setContentView(binding.getRoot());
@@ -69,6 +83,10 @@ public class LoginActivity extends AppCompatActivity {
         }else {
             // 登录成功，防止重复点击
             binding.loginButton.setEnabled(false);
+
+            // 登录成功，保存登录状态
+            sessionStorage.saveAccessToken("debug_access_token");
+
             // 跳转主页
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
@@ -82,4 +100,11 @@ public class LoginActivity extends AppCompatActivity {
     }
     // endregion
 
+    // region 跳转主页面
+    private void navigateToMainActivity() {
+        Intent intent = new Intent(this, MainActivity.class);
+        startActivity(intent);
+        finish();
+    }
+    // endregion
 }
