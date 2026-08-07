@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.mingzhiyuzi.awai.AwaiApplication
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
@@ -123,27 +124,63 @@ class FeedFragment : Fragment() {
     // region init
     private fun setUpObservers() {
         feedViewModel.uiState.observe(viewLifecycleOwner) { state ->
-            postAdapter.submitList(state.posts)
-
-            binding.initialLoadingProgress.isVisible = state.isInitialLoading
-
-            binding.feedRecyclerView.isVisible = !state.isInitialLoading
-
-            binding.feedSwipeRefreshLayout.isRefreshing = state.isRefreshing
-
-            binding.loadMoreProgress.isVisible = state.isLoadingMore
-
-            binding.feedRetryButton.isVisible = state.loadError != null
-
-            Log.d(
-                TAG,
-                "posts=${state.posts.size}, " +
-                        "initialLoading=${state.isInitialLoading}, " +
-                        "refreshing=${state.isRefreshing}, " +
-                        "loadingMore=${state.isLoadingMore}, " +
-                        "hasMore=${state.hasMore}"
-            )
+            renderState(state)
         }
+
+        feedViewModel.uiEvent.observe(viewLifecycleOwner) { event ->
+
+            val value = event.getValueIfNotHandled() ?: return@observe
+
+            when(value) {
+                FeedUiEvent.REFRESH_FAILED -> {
+                    showMessage(R.string.feed_refresh_failed)
+                }
+                FeedUiEvent.LOAD_MORE_FAILED -> {
+                    showMessage(R.string.feed_load_more_failed)
+                }
+            }
+
+        }
+
+    }
+
+    private fun showMessage(messageRes: Int, duration: Int = Snackbar.LENGTH_SHORT) {
+
+        Snackbar.make(binding.root, messageRes, duration).show()
+
+    }
+
+    private fun renderState(state: FeedUiState) {
+        postAdapter.submitList(state.posts)
+
+        val isInitialError =
+            state.loadError == FeedLoadError.INITIAL &&
+                    state.posts.isEmpty()
+
+        val isEmpty =
+            !state.isInitialLoading &&
+                    state.loadError == null &&
+                    state.posts.isEmpty()
+
+        val hasContent = state.posts.isNotEmpty()
+
+        binding.initialLoadingProgress.isVisible =
+            state.isInitialLoading
+
+        binding.feedInitialErrorLayout.isVisible =
+            isInitialError
+
+        binding.feedEmptyText.isVisible =
+            isEmpty
+
+        binding.feedSwipeRefreshLayout.isVisible =
+            hasContent
+
+        binding.feedSwipeRefreshLayout.isRefreshing =
+            state.isRefreshing
+
+        binding.loadMoreProgress.isVisible =
+            hasContent && state.isLoadingMore
     }
 
     private fun setUpRefresh() {

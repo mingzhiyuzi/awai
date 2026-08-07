@@ -49,6 +49,12 @@ class FeedViewModel(
     private val _uiState = MutableLiveData(FeedUiState())
     val uiState: LiveData<FeedUiState> = _uiState
 
+    private val _uiEvent =
+        MutableLiveData<ConsumableEvent<FeedUiEvent>>()
+
+    val uiEvent: LiveData<ConsumableEvent<FeedUiEvent>> =
+        _uiEvent
+
     private var currentPage = 0
 
     init {
@@ -115,8 +121,7 @@ class FeedViewModel(
             currentState.isInitialLoading ||
             currentState.isRefreshing ||
             currentState.isLoadingMore ||
-            !currentState.hasMore ||
-            currentState.loadError != null
+            !currentState.hasMore
         ) {
             return
         }
@@ -153,8 +158,8 @@ class FeedViewModel(
 
                 _uiState.value = latestState.copy(
                     isLoadingMore = false,
-                    loadError = FeedLoadError.LOAD_MORE
                 )
+                _uiEvent.value = ConsumableEvent(FeedUiEvent.LOAD_MORE_FAILED)
             }
         }
 
@@ -202,25 +207,27 @@ class FeedViewModel(
 
                 _uiState.value = latestState.copy(
                     isRefreshing = false,
-                    loadError = FeedLoadError.REFRESH
                 )
+                _uiEvent.value = ConsumableEvent(FeedUiEvent.REFRESH_FAILED)
             }
         }
     }
 
+    /**
+     * 现在 loadError 只负责首次加载失败
+     */
     fun retry() {
         val currentState = _uiState.value ?: return
-        val error = currentState.loadError ?: return
+
+        if (currentState.loadError != FeedLoadError.INITIAL) {
+            return
+        }
 
         _uiState.value = currentState.copy(
             loadError = null
         )
 
-        when (error) {
-            FeedLoadError.INITIAL -> loadInitial()
-            FeedLoadError.REFRESH -> refresh()
-            FeedLoadError.LOAD_MORE -> loadMore()
-        }
+        loadInitial()
     }
     // endregion
 
