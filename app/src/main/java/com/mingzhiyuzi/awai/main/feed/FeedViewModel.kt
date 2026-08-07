@@ -4,21 +4,47 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.mingzhiyuzi.awai.main.feed.data.FeedMockDataStore
-import com.mingzhiyuzi.awai.model.Post
-import kotlinx.coroutines.delay
+import com.mingzhiyuzi.awai.main.feed.data.FeedRepository
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
-class FeedViewModel : ViewModel() {
+class FeedViewModel(
+    private val feedRepository: FeedRepository
+) : ViewModel() {
 
     companion object {
         private const val TAG = "FeedViewModel"
         private const val PAGE_SIZE = 3
     }
 
+    /**
+     * 当 ViewModel 有构造参数时，系统无法自动创建，需要工厂来提供依赖
+     */
+    class Factory(
+        private val feedRepository: FeedRepository
+    ): ViewModelProvider.Factory {
 
-    private val feedDataStore = FeedMockDataStore()
+        override fun <T : ViewModel> create(
+            modelClass: Class<T>
+        ): T {
+            if (
+                modelClass.isAssignableFrom(
+                    FeedViewModel::class.java
+                )
+            ) {
+                @Suppress("UNCHECKED_CAST")
+                return FeedViewModel(feedRepository) as T
+            }
+
+            throw IllegalArgumentException(
+                "Unknown ViewModel class: ${modelClass.name}"
+            )
+        }
+
+    }
+
 
     private val _uiState = MutableLiveData(FeedUiState())
     val uiState: LiveData<FeedUiState> = _uiState
@@ -51,16 +77,33 @@ class FeedViewModel : ViewModel() {
         )
 
         viewModelScope.launch {
-            delay(800)
-            val firstPage = feedDataStore.loadPage(1, PAGE_SIZE)
+            try {
+                val firstPage = feedRepository.loadPage(1, PAGE_SIZE)
 
-            currentPage = 1
+                currentPage = 1
 
-            _uiState.value = currentState.copy(
-                posts = firstPage.posts,
-                isInitialLoading = false,
-                hasMore = firstPage.hasMore
-            )
+                val latestState = _uiState.value ?: return@launch
+
+                _uiState.value = latestState.copy(
+                    posts = firstPage.posts,
+                    isInitialLoading = false,
+                    hasMore = firstPage.hasMore,
+                    loadError = null
+                )
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Log.e(TAG, "initial load failed", exception)
+
+                val latestState = _uiState.value ?: return@launch
+
+                _uiState.value = latestState.copy(
+                    isInitialLoading = false,
+                    loadError = FeedLoadError.INITIAL
+                )
+
+            }
+
         }
 
     }
@@ -83,11 +126,10 @@ class FeedViewModel : ViewModel() {
         )
 
         viewModelScope.launch {
-            delay(800)
 
             try {
                 val nextPageNumber = currentPage + 1
-                val nextPage = feedDataStore.loadPage(
+                val nextPage = feedRepository.loadPage(
                     page = nextPageNumber,
                     pageSize = PAGE_SIZE
                 )
@@ -102,6 +144,8 @@ class FeedViewModel : ViewModel() {
                     hasMore = nextPage.hasMore,
                     loadError = null
                 )
+            } catch (exception: CancellationException) {
+                throw exception
             } catch (exception: Exception) {
                 Log.e(TAG, "loadMore failed", exception)
 
@@ -133,33 +177,50 @@ class FeedViewModel : ViewModel() {
         )
 
         viewModelScope.launch {
-            delay(800)
-            val firstPage = feedDataStore.loadPage(1, PAGE_SIZE)
+            try {
+                val firstPage = feedRepository.loadPage(
+                    page = 1,
+                    pageSize = PAGE_SIZE
+                )
 
-            currentPage = 1
+                currentPage = 1
 
-            val latestState = _uiState.value ?: return@launch
+                val latestState = _uiState.value ?: return@launch
 
-            _uiState.value = latestState.copy(
-                posts = firstPage.posts,
-                isRefreshing = false,
-                hasMore = firstPage.hasMore
-            )
+                _uiState.value = latestState.copy(
+                    posts = firstPage.posts,
+                    isRefreshing = false,
+                    hasMore = firstPage.hasMore,
+                    loadError = null
+                )
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Log.e(TAG, "refresh failed", exception)
+
+                val latestState = _uiState.value ?: return@launch
+
+                _uiState.value = latestState.copy(
+                    isRefreshing = false,
+                    loadError = FeedLoadError.REFRESH
+                )
+            }
         }
     }
 
-    fun retryLoadMore() {
+    fun retry() {
         val currentState = _uiState.value ?: return
-
-        if (currentState.loadError != FeedLoadError.LOAD_MORE) {
-            return
-        }
+        val error = currentState.loadError ?: return
 
         _uiState.value = currentState.copy(
             loadError = null
         )
 
-        loadMore()
+        when (error) {
+            FeedLoadError.INITIAL -> loadInitial()
+            FeedLoadError.REFRESH -> refresh()
+            FeedLoadError.LOAD_MORE -> loadMore()
+        }
     }
     // endregion
 

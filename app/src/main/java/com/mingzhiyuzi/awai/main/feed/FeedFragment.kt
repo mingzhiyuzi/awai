@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
 import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
+import com.mingzhiyuzi.awai.main.feed.data.FeedRepository
 
 /**
  * 动态页面
@@ -25,7 +26,9 @@ class FeedFragment : Fragment() {
         private const val TAG = "FeedFragment"
     }
 
-    private val feedViewModel: FeedViewModel by viewModels()
+    private val feedViewModel: FeedViewModel by viewModels {
+        FeedViewModel.Factory(FeedRepository())
+    }
 
     private var _binding: FragmentFeedBinding? = null
     private val binding: FragmentFeedBinding
@@ -126,7 +129,7 @@ class FeedFragment : Fragment() {
 
             binding.loadMoreProgress.isVisible = state.isLoadingMore
 
-            binding.loadMoreRetryButton.isVisible = state.loadError == FeedLoadError.LOAD_MORE
+            binding.feedRetryButton.isVisible = state.loadError != null
 
             Log.d(
                 TAG,
@@ -146,8 +149,8 @@ class FeedFragment : Fragment() {
     }
 
     private fun setUpClicks() {
-        binding.loadMoreRetryButton.setOnClickListener {
-            feedViewModel.retryLoadMore()
+        binding.feedRetryButton.setOnClickListener {
+            feedViewModel.retry()
         }
     }
     // endregion

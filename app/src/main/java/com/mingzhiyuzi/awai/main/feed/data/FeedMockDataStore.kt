@@ -16,8 +16,6 @@ class FeedMockDataStore {
     private val hourMillis = 60 * minuteMillis
     private val dayMillis = 24 * hourMillis
 
-    private var shouldFailNextLoadMore = true
-
     private fun createPosts(): List<Post> {
         val castleWalker = User(
             id = 1,
@@ -95,11 +93,6 @@ class FeedMockDataStore {
         page: Int,
         pageSize: Int
     ): FeedPage {
-
-        if (page == 2 && shouldFailNextLoadMore) {
-            shouldFailNextLoadMore = false
-            throw IllegalStateException("模拟加载更多失败")
-        }
 
         val allPosts = createPosts()
 

@@ -11,6 +11,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     defaultConfig {
@@ -65,5 +66,13 @@ dependencies {
 
     // swipeRefreshLayout
     implementation(libs.androidx.swiperefreshlayout)
+
+    // network
+    // network
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+    implementation(libs.gson)
 
 }

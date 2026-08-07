@@ -12,5 +12,7 @@ data class FeedUiState(
 )
 
 enum class FeedLoadError {
+    INITIAL,
+    REFRESH,
     LOAD_MORE
 }
