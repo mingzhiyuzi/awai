@@ -37,6 +37,7 @@
     <string name="feed_refresh_failed">刷新失败，请稍后重试</string>
     <string name="feed_empty">暂时还没有动态</string>
     <string name="feed_initial_load_failed">动态加载失败，请检查网络后重试</string>
+    <string name="feed_showing_cached_data">当前展示本地缓存内容</string>
     <string name="retry">重试</string>
     <string name="logout">退出登录</string>
 </resources>

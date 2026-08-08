@@ -5,7 +5,8 @@ package com.mingzhiyuzi.awai.main.feed
  */
 enum class FeedUiEvent {
     REFRESH_FAILED,
-    LOAD_MORE_FAILED
+    LOAD_MORE_FAILED,
+    SHOWING_CACHED_DATA
 }
 
 // out表示允许向上协变

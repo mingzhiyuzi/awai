@@ -1,10 +1,15 @@
 package com.mingzhiyuzi.awai.main.feed.data
 
+import com.mingzhiyuzi.awai.main.feed.data.local.PostDao
+import com.mingzhiyuzi.awai.main.feed.data.local.toEntity
+import com.mingzhiyuzi.awai.main.feed.data.local.toPost
 import com.mingzhiyuzi.awai.main.feed.data.remote.FeedApi
 import com.mingzhiyuzi.awai.main.feed.data.remote.toPost
+import kotlin.coroutines.cancellation.CancellationException
 
 class FeedRepository(
-    private val feedApi: FeedApi
+    private val feedApi: FeedApi,
+    private val postDao: PostDao
 ) {
 
     suspend fun loadPage(
@@ -12,12 +17,55 @@ class FeedRepository(
         pageSize: Int
     ): FeedPage {
 
-        val postDtos = feedApi.getPosts(page, pageSize)
+        try {
+            val postDtos = feedApi.getPosts(page, pageSize)
 
-        return FeedPage(
-            posts = postDtos.map { it.toPost() },
-            hasMore = postDtos.size == pageSize
-        )
+            val posts = postDtos.map { it.toPost() }
+
+            val postEntities =
+                posts.mapIndexed { index, post ->
+                    val feedOrder =
+                        (page - 1) * pageSize + index
+
+                    post.toEntity(feedOrder)
+                }
+
+            if (page == 1) {
+                postDao.replaceAllPosts(postEntities)
+            } else {
+                postDao.insertPosts(postEntities)
+            }
+
+            return FeedPage(
+                posts = posts,
+                hasMore = postDtos.size == pageSize,
+                source = FeedDataSource.NETWORK
+            )
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            if (page != 1) {
+                throw exception
+            }
+
+            val cachedPosts =
+                postDao.getAllPosts()
+                    .map { entity ->
+                        entity.toPost()
+                    }
+
+            if (cachedPosts.isEmpty()) {
+                throw exception
+            }
+
+            return FeedPage(
+                posts = cachedPosts,
+                hasMore = false,
+                source = FeedDataSource.CACHE
+            )
+        }
+
+
     }
 
 }

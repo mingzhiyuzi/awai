@@ -138,6 +138,9 @@ class FeedFragment : Fragment() {
                 FeedUiEvent.LOAD_MORE_FAILED -> {
                     showMessage(R.string.feed_load_more_failed)
                 }
+                FeedUiEvent.SHOWING_CACHED_DATA -> {
+                    showMessage(R.string.feed_showing_cached_data)
+                }
             }
 
         }

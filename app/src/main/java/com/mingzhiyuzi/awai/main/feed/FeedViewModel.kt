@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.mingzhiyuzi.awai.main.feed.data.FeedDataSource
 import com.mingzhiyuzi.awai.main.feed.data.FeedRepository
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -96,6 +97,9 @@ class FeedViewModel(
                     hasMore = firstPage.hasMore,
                     loadError = null
                 )
+
+                notifyIfShowingCached(firstPage.source)
+
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -198,6 +202,8 @@ class FeedViewModel(
                     hasMore = firstPage.hasMore,
                     loadError = null
                 )
+
+                notifyIfShowingCached(firstPage.source)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -255,6 +261,16 @@ class FeedViewModel(
             posts = updatedPosts
         )
 
+    }
+    // endregion
+
+    // region 判断数据来源
+    private fun notifyIfShowingCached(source: FeedDataSource) {
+        if (source == FeedDataSource.CACHE) {
+            _uiEvent.value = ConsumableEvent(
+                FeedUiEvent.SHOWING_CACHED_DATA
+            )
+        }
     }
     // endregion
 
