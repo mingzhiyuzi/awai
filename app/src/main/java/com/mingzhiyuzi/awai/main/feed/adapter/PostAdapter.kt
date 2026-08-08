@@ -56,6 +56,7 @@ private val POST_DIFF_CALLBACK = object : DiffUtil.ItemCallback<Post>() {
 }
 
 class PostAdapter(
+    private val onPostClick: (postId: Int) -> Unit,
     private val onLikeClick: (postId: Int) -> Unit,
     private val onImageClick: (postId: Int, index: Int) -> Unit
 ) :
@@ -99,6 +100,10 @@ class PostAdapter(
     ) {
         Log.d(TAG, "full bind: ${getItem(position).id}")
         val post = getItem(position)
+
+        holder.itemView.setOnClickListener {
+            onPostClick(post.id)
+        }
 
         when (holder) {
             is TextPostViewHolder -> holder.bind(post)

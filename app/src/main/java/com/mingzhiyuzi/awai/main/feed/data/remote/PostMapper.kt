@@ -28,15 +28,31 @@ fun PostDto.toPost(): Post {
     )
 }
 
+private val mockImageCounts = listOf(
+    0,  // 纯文字
+    1,  // 单图
+    4,  // 四图
+    9,  // 九图
+    2,  // 两图
+    3,  // 三图
+    5,  // 五图
+    6,  // 六图
+    7,  // 七图
+    8   // 八图
+)
+
 private fun PostDto.createImageUrls(): List<String> {
-    return when (id % 3) {
+    val imageCount =
+        mockImageCounts[id % mockImageCounts.size]
+
+    return when (imageCount) {
         0 -> emptyList()
 
         1 -> listOf(
             "https://picsum.photos/seed/post-$id/1200/675"
         )
 
-        else -> (1..4).map { imageIndex ->
+        else -> (1..imageCount).map { imageIndex ->
             "https://picsum.photos/seed/post-$id-$imageIndex/600/600"
         }
     }

@@ -6,6 +6,7 @@ import com.mingzhiyuzi.awai.main.feed.data.FeedRepository
 import com.mingzhiyuzi.awai.network.NetworkClient
 import com.mingzhiyuzi.awai.data.session.SessionStorage
 import com.mingzhiyuzi.awai.main.feed.data.local.AwaiDatabase
+import com.mingzhiyuzi.awai.postdetail.data.CommentRepository
 
 /**
  * AppContainer 是当前项目的“手动依赖注入容器”。后面学习 Dagger 2 时，它会帮助你理解依赖注入框架解决的是什么。
@@ -18,10 +19,10 @@ class AppContainer(
         context.applicationContext,
         AwaiDatabase::class.java,
         "awai.db"
-    ).build()
+    ).addMigrations(AwaiDatabase.MIGRATION_1_2).build()
 
     private val postDao = database.postDao()
-
+    private val commentDao = database.commentDao()
 
     val sessionStorage =
         SessionStorage(context)
@@ -36,6 +37,11 @@ class AppContainer(
         FeedRepository(
             feedApi = feedApi,
             postDao = postDao
+        )
+
+    val commentRepository =
+        CommentRepository(
+            commentDao = commentDao
         )
 
 }

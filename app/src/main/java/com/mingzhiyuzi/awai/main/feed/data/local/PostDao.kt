@@ -17,6 +17,17 @@ interface PostDao {
     )
     suspend fun getAllPosts(): List<PostEntity>
 
+    @Query(
+        """
+    SELECT * FROM feed_posts
+    WHERE id = :postId
+    LIMIT 1
+    """
+    )
+    suspend fun getPostById(
+        postId: Int
+    ): PostEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPosts(posts: List<PostEntity>)
 

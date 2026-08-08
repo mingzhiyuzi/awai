@@ -18,6 +18,7 @@ import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
 import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
 import com.mingzhiyuzi.awai.main.feed.data.FeedRepository
+import com.mingzhiyuzi.awai.postdetail.PostDetailActivity
 
 /**
  * 动态页面
@@ -41,6 +42,9 @@ class FeedFragment : Fragment() {
 
 
     private val postAdapter = PostAdapter(
+        onPostClick = { postId ->
+            PostDetailActivity.start(requireContext(), postId)
+        },
         onLikeClick = { postId ->
             feedViewModel.toggleLike(postId)
         },

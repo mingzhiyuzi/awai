@@ -5,12 +5,17 @@ import com.mingzhiyuzi.awai.main.feed.data.local.toEntity
 import com.mingzhiyuzi.awai.main.feed.data.local.toPost
 import com.mingzhiyuzi.awai.main.feed.data.remote.FeedApi
 import com.mingzhiyuzi.awai.main.feed.data.remote.toPost
+import com.mingzhiyuzi.awai.model.Post
 import kotlin.coroutines.cancellation.CancellationException
 
 class FeedRepository(
     private val feedApi: FeedApi,
     private val postDao: PostDao
 ) {
+
+    suspend fun getPostDetail(postId: Int): Post? {
+        return postDao.getPostById(postId)?.toPost()
+    }
 
     suspend fun loadPage(
         page: Int,
