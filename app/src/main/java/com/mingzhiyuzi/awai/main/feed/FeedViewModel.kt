@@ -239,28 +239,38 @@ class FeedViewModel(
 
     // region 数据操作
     fun toggleLike(postId: Int) {
+        viewModelScope.launch {
+            val updatedPost = feedRepository.toggleLike(postId)
+                ?: return@launch
 
-        val currentState = _uiState.value ?: FeedUiState()
-
-        val updatedPosts = currentState.posts.map { post ->
-            if (post.id == postId) {
-                post.copy(
-                    isLiked = !post.isLiked,
-                    likeCount = if (post.isLiked) {
-                        (post.likeCount - 1).coerceAtLeast(0)
-                    } else {
-                        post.likeCount + 1
-                    }
-                )
-            } else {
-                post
-            }
+            updatePostLike(
+                postId = updatedPost.id,
+                isLiked = updatedPost.isLiked,
+                likeCount = updatedPost.likeCount
+            )
         }
+    }
+
+    fun updatePostLike(
+        postId: Int,
+        isLiked: Boolean,
+        likeCount: Int
+    ) {
+        val currentState = _uiState.value
+            ?: return
 
         _uiState.value = currentState.copy(
-            posts = updatedPosts
+            posts = currentState.posts.map { post ->
+                if (post.id == postId) {
+                    post.copy(
+                        isLiked = isLiked,
+                        likeCount = likeCount
+                    )
+                } else {
+                    post
+                }
+            }
         )
-
     }
     // endregion
 

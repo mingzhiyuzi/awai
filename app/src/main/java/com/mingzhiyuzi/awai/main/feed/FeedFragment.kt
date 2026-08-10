@@ -1,5 +1,6 @@
 package com.mingzhiyuzi.awai.main.feed
 
+import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
@@ -7,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -40,10 +42,61 @@ class FeedFragment : Fragment() {
     private val binding: FragmentFeedBinding
         get() = requireNotNull(_binding)
 
+    /**
+     * StartActivityForResult() 是通用 Contract，输入是 Intent，
+     * 输出是 ActivityResult。它不知道、更不限制目标一定是 PostDetailActivity
+     * 1. FeedFragment 注册 postDetailLauncher
+     *    → 系统为这个 launcher 分配内部标识
+     *
+     * 真正绑定 postDetailLauncher 到 PostDetailActivity 的 Intent 中
+     * 2. postDetailLauncher.launch(postDetailIntent)
+     *    → 系统启动 Intent 指向的 PostDetailActivity
+     *    → 同时记录：这次启动来自 postDetailLauncher
+     *
+     * 3. PostDetailActivity 调用 setResult(...)
+     *    → 系统暂存 Result Intent
+     *
+     * 4. PostDetailActivity finish()
+     *    → 系统按第 2 步记录的 launcher，
+     *      将 ActivityResult 回调给 FeedFragment
+     */
+    private val postDetailLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if(result.resultCode == Activity.RESULT_OK) {
+
+                result.data?.let { data ->
+                    val postId = data.getIntExtra(
+                        PostDetailActivity.EXTRA_RESULT_POST_ID,
+                        -1
+                    )
+
+                    if(postId == -1) {
+                        return@let
+                    }
+
+                    feedViewModel.updatePostLike(
+                        postId = postId,
+                        isLiked = data.getBooleanExtra(
+                            PostDetailActivity.EXTRA_RESULT_IS_LIKED,
+                            false
+                        ),
+                        likeCount = data.getIntExtra(
+                            PostDetailActivity.EXTRA_RESULT_LIKE_COUNT,
+                            0
+                        )
+                    )
+                }
+
+            }
+        }
 
     private val postAdapter = PostAdapter(
         onPostClick = { postId ->
-            PostDetailActivity.start(requireContext(), postId)
+            postDetailLauncher.launch(
+                PostDetailActivity.createIntent(requireContext(), postId)
+            )
         },
         onLikeClick = { postId ->
             feedViewModel.toggleLike(postId)

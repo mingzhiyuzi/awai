@@ -105,26 +105,20 @@ class PostDetailViewModel(
     // region 数据操作
     fun toggleLike(postId: Int) {
 
-        val currentState = _uiState.value ?: PostDetailUiState()
 
-        val updatePost = currentState.post?.let { post ->
-            if (post.id == postId) {
-                post.copy(
-                    isLiked = !post.isLiked,
-                    likeCount = if (post.isLiked) {
-                        (post.likeCount - 1).coerceAtLeast(0)
-                    } else {
-                        post.likeCount + 1
-                    }
+        viewModelScope.launch {
+
+            val updatedPost = feedRepository.toggleLike(postId) ?: return@launch
+
+            val currentState = _uiState.value ?: return@launch
+
+            if(currentState.post?.id == updatedPost.id) {
+                _uiState.value = currentState.copy(
+                    post = updatedPost
                 )
-            } else {
-                post
             }
-        }
 
-        _uiState.value = currentState.copy(
-            post = updatePost
-        )
+        }
 
     }
 

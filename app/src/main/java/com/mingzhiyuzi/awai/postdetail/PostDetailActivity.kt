@@ -18,6 +18,7 @@ import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.ActivityPostDetailBinding
 import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
 import com.mingzhiyuzi.awai.model.Comment
+import com.mingzhiyuzi.awai.model.Post
 import com.mingzhiyuzi.awai.postdetail.adapter.CommentAdapter
 import com.mingzhiyuzi.awai.postdetail.adapter.CommentHeaderAdapter
 
@@ -27,15 +28,18 @@ class PostDetailActivity : AppCompatActivity() {
         private const val EXTRA_POST_ID = "extra_post_id"
         private const val INVALID_POST_ID = -1
 
-        fun start(
+        const val EXTRA_RESULT_POST_ID = "extra_result_post_id"
+        const val EXTRA_RESULT_IS_LIKED = "extra_result_is_liked"
+        const val EXTRA_RESULT_LIKE_COUNT = "extra_result_like_count"
+
+        fun createIntent(
             context: Context,
             postId: Int
-        ) {
-            val intent =
-                Intent(context, PostDetailActivity::class.java)
-                    .putExtra(EXTRA_POST_ID, postId)
+        ): Intent {
 
-            context.startActivity(intent)
+            return Intent(context, PostDetailActivity::class.java)
+                .putExtra(EXTRA_POST_ID, postId)
+
         }
     }
 
@@ -168,6 +172,13 @@ class PostDetailActivity : AppCompatActivity() {
 
             postAdapter.submitList(state.post?.let { listOf(it) } ?: emptyList())
 
+            /**
+             * 把当前详情页这条动态的最新点赞数据预先放到 Activity 的返回结果里
+             * 等价于：
+             * state.post?.let { updateResult(it) }
+             */
+            state.post?.let(::updateResult)
+
             commentHeaderAdapter.updateCommentCount(state.comments.size)
             commentAdapter.submitList(state.comments)
 
@@ -205,6 +216,16 @@ class PostDetailActivity : AppCompatActivity() {
         binding.postDetailRecyclerView.adapter =
             postDetailAdapter
 
+    }
+    // endregion
+
+    // region Activity Result API
+    private fun updateResult(post: Post) {
+        val resultIntent = Intent()
+            .putExtra(EXTRA_RESULT_POST_ID, post.id)
+            .putExtra(EXTRA_RESULT_IS_LIKED, post.isLiked)
+            .putExtra(EXTRA_RESULT_LIKE_COUNT, post.likeCount)
+        setResult(RESULT_OK, resultIntent)
     }
     // endregion
 

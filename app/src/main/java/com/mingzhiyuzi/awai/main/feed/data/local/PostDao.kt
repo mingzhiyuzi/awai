@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Update
 
 @Dao
 interface PostDao {
@@ -33,6 +34,9 @@ interface PostDao {
 
     @Query("DELETE FROM feed_posts")
     suspend fun deleteAllPosts()
+
+    @Update
+    suspend fun updatePost(post: PostEntity)
 
     @Transaction
     suspend fun replaceAllPosts(posts: List<PostEntity>) {

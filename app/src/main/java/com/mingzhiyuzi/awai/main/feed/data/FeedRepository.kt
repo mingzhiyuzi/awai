@@ -17,6 +17,22 @@ class FeedRepository(
         return postDao.getPostById(postId)?.toPost()
     }
 
+    suspend fun toggleLike(postId: Int): Post? {
+        val postEntity = postDao.getPostById(postId) ?: return null
+
+        val updatedPostEntity = postEntity.copy(
+            isLiked = !postEntity.isLiked,
+            likeCount = if (postEntity.isLiked) {
+                (postEntity.likeCount - 1).coerceAtLeast(0)
+            } else {
+                postEntity.likeCount + 1
+            }
+        )
+
+        postDao.updatePost(updatedPostEntity)
+        return updatedPostEntity.toPost()
+    }
+
     suspend fun loadPage(
         page: Int,
         pageSize: Int
