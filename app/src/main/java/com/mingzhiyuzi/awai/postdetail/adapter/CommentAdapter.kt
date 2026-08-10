@@ -29,7 +29,9 @@ private val COMMENT_DIFF_CALLBACK = object : DiffUtil.ItemCallback<Comment>() {
 
 }
 
-class CommentAdapter(): ListAdapter<Comment, CommentAdapter.CommentViewHolder>(COMMENT_DIFF_CALLBACK) {
+class CommentAdapter(
+    private val onCommentClick: (comment: Comment) -> Unit
+): ListAdapter<Comment, CommentAdapter.CommentViewHolder>(COMMENT_DIFF_CALLBACK) {
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -44,6 +46,11 @@ class CommentAdapter(): ListAdapter<Comment, CommentAdapter.CommentViewHolder>(C
     ) {
         val comment = getItem(position)
         holder.bind(comment)
+
+        holder.itemView.setOnClickListener {
+            onCommentClick(comment)
+        }
+
     }
 
     class CommentViewHolder(private val binding: ItemCommentBinding) : RecyclerView.ViewHolder(binding.root) {

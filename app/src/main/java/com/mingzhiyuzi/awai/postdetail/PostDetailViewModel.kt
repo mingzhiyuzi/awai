@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mingzhiyuzi.awai.main.feed.data.FeedRepository
+import com.mingzhiyuzi.awai.model.Comment
 import com.mingzhiyuzi.awai.postdetail.data.CommentRepository
 import com.mingzhiyuzi.awai.utils.Event
 import kotlinx.coroutines.launch
@@ -135,16 +136,22 @@ class PostDetailViewModel(
 
         viewModelScope.launch {
             try {
+
+                val replyTarget = currentState.replyTarget
+
                 val comment = commentRepository.publishComment(
                     postId = postId,
-                    content = content
+                    content = content,
+                    replyToCommentId = replyTarget?.id,
+                    replyToUserName = replyTarget?.author?.displayName
                 )
 
                 val latestState = _uiState.value ?: return@launch
 
                 _uiState.value = latestState.copy(
                     isSendingComment = false,
-                    comments = latestState.comments + comment
+                    comments = latestState.comments + comment,
+                    replyTarget = null
                 )
                 _event.value = Event(PostDetailEvent.CommentPublished)
             } catch (exception: CancellationException) {
@@ -163,6 +170,30 @@ class PostDetailViewModel(
                 )
             }
         }
+    }
+
+    fun selectReplyTarget(comment: Comment) {
+        val currentState = _uiState.value ?: return
+
+        if(currentState.isSendingComment) {
+            return
+        }
+
+        _uiState.value = currentState.copy(
+            replyTarget = comment
+        )
+
+        _event.value = Event(
+            PostDetailEvent.RequestCommentInputFocus
+        )
+
+    }
+
+    fun cancelReply() {
+        val currentState = _uiState.value ?: return
+        _uiState.value = currentState.copy(
+            replyTarget = null
+        )
     }
     // endregion
 

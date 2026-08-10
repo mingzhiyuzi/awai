@@ -70,7 +70,11 @@ class PostDetailActivity : AppCompatActivity() {
         }
     )
     private val commentHeaderAdapter = CommentHeaderAdapter()
-    private val commentAdapter = CommentAdapter()
+    private val commentAdapter = CommentAdapter(
+        onCommentClick = {
+            postDetailViewModel.selectReplyTarget(it)
+        }
+    )
     private val postDetailAdapter = ConcatAdapter(
         postAdapter,
         commentHeaderAdapter,
@@ -136,6 +140,10 @@ class PostDetailActivity : AppCompatActivity() {
             postDetailViewModel.retry()
         }
 
+        binding.cancelReplyButton.setOnClickListener {
+            postDetailViewModel.cancelReply()
+        }
+
         binding.sendCommentButton.setOnClickListener {
             postDetailViewModel.publishComment(
                 binding.commentInputEditText.text?.toString().orEmpty()
@@ -164,11 +172,19 @@ class PostDetailActivity : AppCompatActivity() {
             binding.postDetailErrorLayout.isVisible =
                 state.isError
 
+            binding.cancelReplyButton.isVisible =
+                state.replyTarget != null
+
             binding.sendCommentButton.isEnabled =
                 isContentVisible && !state.isSendingComment
 
             binding.commentInputEditText.isEnabled =
                 isContentVisible && !state.isSendingComment
+
+            binding.commentInputEditText.hint =
+                state.replyTarget?.let { replyTarget ->
+                    getString(R.string.reply_to_user_hint, replyTarget.author.displayName)
+                } ?: getString(R.string.comment_input_hint)
 
             postAdapter.submitList(state.post?.let { listOf(it) } ?: emptyList())
 
@@ -200,6 +216,17 @@ class PostDetailActivity : AppCompatActivity() {
                             postDetailEvent.message,
                             Toast.LENGTH_SHORT
                         ).show()
+                    }
+                    PostDetailEvent.RequestCommentInputFocus -> {
+                        // 让输入框获取焦点
+                        binding.commentInputEditText.requestFocus()
+
+                        // 弹出键盘
+                        WindowCompat.getInsetsController(
+                            window,
+                            binding.root
+                        ).show(WindowInsetsCompat.Type.ime())
+
                     }
                 }
             }

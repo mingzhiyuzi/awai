@@ -47,5 +47,7 @@
     <string name="comment_count">评论（%1$d）</string>
     <string name="comment_reply_content">回复 %1$s：%2$s</string>
     <string name="commit_send_commit">发送</string>
-    <string name="comment_input_hint">写下你的评论...</string>
+    <string name="comment_input_hint">写下你的评论…</string>
+    <string name="reply_to_user_hint">回复 %1$s</string>
+    <string name="cancel_reply">取消</string>
 </resources>

@@ -90,10 +90,19 @@
             android:maxLines="4"/>
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancelReplyButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:visibility="gone"
+            android:text="@string/cancel_reply"
+            tools:visibility="visible"/>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/sendCommentButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="12dp"
+            android:layout_marginStart="12dp"
             android:text="@string/commit_send_commit" />
 
     </LinearLayout>

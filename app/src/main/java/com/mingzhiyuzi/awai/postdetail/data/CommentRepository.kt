@@ -16,7 +16,9 @@ class CommentRepository(
      */
     suspend fun publishComment(
         postId: Int,
-        content: String
+        content: String,
+        replyToCommentId: Long? = null,
+        replyToUserName: String? = null
     ): Comment {
         val trimmedContent = content.trim()
 
@@ -34,7 +36,9 @@ class CommentRepository(
                 avatarUrl = "https://picsum.photos/seed/awai-user/200/200"
             ),
             content = trimmedContent,
-            createdAtMillis = System.currentTimeMillis()
+            createdAtMillis = System.currentTimeMillis(),
+            replyToCommentId = replyToCommentId,
+            replyToUserName = replyToUserName,
         )
 
         val commentOrder = commentDao
