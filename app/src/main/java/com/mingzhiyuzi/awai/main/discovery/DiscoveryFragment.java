@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.mingzhiyuzi.awai.R;
 import com.mingzhiyuzi.awai.databinding.FragmentDiscoveryBinding;
 import com.mingzhiyuzi.awai.main.discovery.adapter.DiscoveryTopicAdapter;
+import com.mingzhiyuzi.awai.main.discovery.di.DaggerDiscoverySearchComponent;
+import com.mingzhiyuzi.awai.main.discovery.di.DiscoverySearchComponent;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -66,7 +68,11 @@ public class DiscoveryFragment extends Fragment implements DiscoverySearchContra
         binding.setPageTitle(getString(R.string.discovery));
 
         showInitial();
-        presenter = new DiscoverySearchPresenter(this, new InMemoryDiscoverySearchRepository());
+
+        DiscoverySearchComponent component = DaggerDiscoverySearchComponent.factory().create(this);
+
+        presenter = component.presenter();
+
         setupListeners();
         observeKeywordChanges();
         setupRecyclerView();
