@@ -50,4 +50,11 @@
     <string name="comment_input_hint">写下你的评论…</string>
     <string name="reply_to_user_hint">回复 %1$s</string>
     <string name="cancel_reply">取消</string>
+
+    <string name="discovery">发现</string>
+    <string name="discovery_search_hint">搜索话题</string>
+    <string name="discovery_init_hint_text">搜索感兴趣的话题</string>
+    <string name="discovery_search_error">错误提示</string>
+    <string name="discovery_search_empty">空结果提示</string>
+    <string name="discovery_topic_post_count">%1$d 条动态</string>
 </resources>

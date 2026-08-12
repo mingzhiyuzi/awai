@@ -1,6 +1,6 @@
 [versions]
 agp = "8.13.1"
-kotlin = "2.0.21"
+kotlin = "2.2.0"
 coreKtx = "1.10.1"
 junit = "4.13.2"
 junitVersion = "1.1.5"
@@ -32,7 +32,16 @@ gson = "2.14.0"
 # room
 room = "2.7.2"
 # ksp
-ksp = "2.0.21-1.0.28"
+ksp = "2.2.0-2.0.2"
+
+# rxjava2
+rxjava2 = "2.2.21"
+# rxandroid2
+rxandroid2 = "2.1.1"
+# dagger
+dagger2 = "2.60.1"
+
+
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -74,6 +83,16 @@ androidx-room-runtime = { group = "androidx.room", name = "room-runtime", versio
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
+# rxjava2
+rxjava2 = { group = "io.reactivex.rxjava2", name = "rxjava", version.ref = "rxjava2" }
+# rxandroid2
+rxandroid2 = { group = "io.reactivex.rxjava2", name = "rxandroid", version.ref = "rxandroid2" }
+
+# dagger
+dagger2 = { group = "com.google.dagger", name = "dagger", version.ref = "dagger2" }
+
+# dagger-compiler
+dagger-compiler = { group = "com.google.dagger", name = "dagger-compiler", version.ref = "dagger2" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

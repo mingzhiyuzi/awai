@@ -9,6 +9,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.ActivityMainBinding
+import com.mingzhiyuzi.awai.main.discovery.DiscoveryFragment
 import com.mingzhiyuzi.awai.main.feed.FeedFragment
 import com.mingzhiyuzi.awai.main.message.MessageFragment
 import com.mingzhiyuzi.awai.main.profile.ProfileFragment
@@ -17,6 +18,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FEED_TAG = "feed"
+        private const val DISCOVERY_TAG = "discovery"
         private const val MESSAGE_TAG = "message"
         private const val PROFILE_TAG = "profile"
         private const val TAG = "MainActivity"
@@ -34,6 +36,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigationFeed -> showFragment(FEED_TAG)
                 R.id.navigationMessage -> showFragment(MESSAGE_TAG)
                 R.id.navigationProfile -> showFragment(PROFILE_TAG)
+                R.id.navigationDiscovery -> showFragment(DISCOVERY_TAG)
                 else -> return@setOnItemSelectedListener false
             }
             true
@@ -89,6 +92,7 @@ class MainActivity : AppCompatActivity() {
         FEED_TAG -> FeedFragment()
         MESSAGE_TAG -> MessageFragment()
         PROFILE_TAG -> ProfileFragment()
+        DISCOVERY_TAG -> DiscoveryFragment()
         else -> error("未知的 Fragment tag: $tag")
     }
     // endregion

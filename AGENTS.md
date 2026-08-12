@@ -286,21 +286,16 @@
 
 当前状态：
 
-- 已使用 Android Studio 2025 创建 Empty Views Activity。
-- 使用 Kotlin DSL。
-- 工程位于 `D:\workspace\XMLProjects\Awai`。
-- 当前只有默认 `MainActivity`、`activity_main.xml` 和基础 Gradle 配置。
-- 尚未正式添加业务代码和第三方依赖。
+- 第 1～3 周已完成并已提交：Java 登录、传统 View 页面、信息流、多类型 RecyclerView、手写分页、Retrofit/OkHttp、Room 缓存与离线回退、动态详情、评论/回复、Activity Result API 点赞一致性。
+- 第 3 周最终回归已完成：离线缓存、Room 迁移、点赞一致性、评论/回复、旋转与输入法适配均已验收。
+- 第 4 周已开始：已启用 DataBinding、RxJava 2、RxAndroid、Dagger 2；新增 Java 的 `main.discovery.DiscoveryFragment` 与“发现”底部导航入口。
+- 构建环境：AGP `8.13.1`、Gradle `8.13`、Kotlin `2.2.0`、KSP `2.2.0-2.0.2`。启用 DataBinding 后已执行 `assembleDebug` 并通过。
+- 遗留技术仅用于独立的发现/搜索业务包；主线 Kotlin + XML + ViewBinding + MVVM 代码不迁回 RxJava/DataBinding。
 
-下一步应先检查：
+下一步：
 
-- `settings.gradle.kts`
-- 根目录 `build.gradle.kts`
-- `app/build.gradle.kts`
-- `gradle/libs.versions.toml`
-- `gradle/wrapper/gradle-wrapper.properties`
-- `AndroidManifest.xml`
-
-确认默认工程可以执行 `assembleDebug` 后，开始第一个里程碑：Java 登录页、ViewBinding、MainActivity + Fragment，以及第一个 ViewModel + LiveData 页面。
+- 在 `com.mingzhiyuzi.awai.main.discovery` 创建 `DiscoveryTopic.java` 与 `DiscoverySearchContract.java`。
+- 实现 Java + DataBinding + MVP 的搜索页面基础结构，再接入 RxJava 2 搜索防抖、线程切换、取消订阅、乱序与错误恢复。
+- 在 Presenter/Repository 的依赖关系明确后接入 Dagger 2，之后训练真实遗留缺陷排查与渐进式 Kotlin/MVVM 改造。
 
 新对话开始时应先完整阅读本文件，然后从“当前进度与下一步”继续，不重复规划已经确定的路线。

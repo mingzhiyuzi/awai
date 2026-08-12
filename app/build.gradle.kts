@@ -20,6 +20,7 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        dataBinding = true
     }
 
     defaultConfig {
@@ -86,5 +87,13 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+
+    // rxjava2
+    implementation(libs.rxjava2)
+    // rxandroid2
+    implementation(libs.rxandroid2)
+    // dagger
+    implementation(libs.dagger2)
+    annotationProcessor(libs.dagger.compiler)
 
 }
