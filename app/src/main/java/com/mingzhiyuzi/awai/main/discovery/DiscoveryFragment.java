@@ -20,6 +20,7 @@ import com.mingzhiyuzi.awai.databinding.FragmentDiscoveryBinding;
 import com.mingzhiyuzi.awai.main.discovery.adapter.DiscoveryTopicAdapter;
 import com.mingzhiyuzi.awai.main.discovery.di.DaggerDiscoverySearchComponent;
 import com.mingzhiyuzi.awai.main.discovery.di.DiscoverySearchComponent;
+import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;

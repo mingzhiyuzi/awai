@@ -1,4 +1,4 @@
-package com.mingzhiyuzi.awai.main.discovery;
+package com.mingzhiyuzi.awai.main.discovery.model;
 
 public class DiscoveryTopic {
     private final long id;

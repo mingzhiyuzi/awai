@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.mingzhiyuzi.awai.databinding.ItemDiscoveryTopicBinding;
-import com.mingzhiyuzi.awai.main.discovery.DiscoveryTopic;
+import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
 
 
 class DiscoveryTopicDiffCallback extends DiffUtil.ItemCallback<DiscoveryTopic> {

@@ -1,7 +1,7 @@
 package com.mingzhiyuzi.awai.main.discovery.di;
 
 import com.mingzhiyuzi.awai.main.discovery.DiscoverySearchContract;
-import com.mingzhiyuzi.awai.main.discovery.DiscoverySearchRepository;
+import com.mingzhiyuzi.awai.main.discovery.data.DiscoverySearchRepository;
 
 import dagger.BindsInstance;
 import dagger.Component;

@@ -1,6 +1,6 @@
-package com.mingzhiyuzi.awai.main.discovery;
+package com.mingzhiyuzi.awai.main.discovery.data;
 
-import android.util.Log;
+import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
 
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -1,5 +1,7 @@
 package com.mingzhiyuzi.awai.main.discovery;
 
+import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
+
 import java.util.List;
 
 public interface DiscoverySearchContract {

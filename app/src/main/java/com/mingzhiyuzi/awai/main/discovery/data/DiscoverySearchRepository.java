@@ -1,4 +1,6 @@
-package com.mingzhiyuzi.awai.main.discovery;
+package com.mingzhiyuzi.awai.main.discovery.data;
+
+import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
 
 import java.util.List;
 
