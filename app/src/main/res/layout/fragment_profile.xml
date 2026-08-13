@@ -7,6 +7,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".main.profile.ProfileFragment">
 
+    <com.mingzhiyuzi.awai.widget.AvatarProgressView
+        android:id="@+id/avatarProgressView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:avatarProgress="0.72"
+        app:progressColor="@android:color/holo_purple"
+        app:avatarContentDescription="用户头像上传进度"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <TextView
         android:id="@+id/profileTitleText"
         android:layout_width="wrap_content"

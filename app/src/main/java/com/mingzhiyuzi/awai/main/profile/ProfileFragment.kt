@@ -39,6 +39,18 @@ class ProfileFragment : Fragment() {
         binding.logoutButton.setOnClickListener {
             logout()
         }
+        binding.avatarProgressView.setOnClickListener {
+
+            val nextProgress = binding.avatarProgressView.getAvatarProgress() + 0.1f
+
+            val updateProgress = if (nextProgress > 1f) {
+                0f
+            } else {
+                nextProgress
+            }
+
+            binding.avatarProgressView.setAvatarProgress(updateProgress)
+        }
     }
 
     override fun onDestroyView() {

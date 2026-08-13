@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="AvatarProgressView">
+        <attr name="avatarProgress" format="float"/>
+        <attr name="progressColor" format="color" />
+        <attr name="avatarContentDescription" format="string" />
+    </declare-styleable>
+
+</resources>
