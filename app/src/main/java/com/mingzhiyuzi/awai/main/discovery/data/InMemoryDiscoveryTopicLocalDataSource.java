@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Single;
 
-public class InMemoryDiscoverySearchRepository implements DiscoverySearchRepository {
+public class InMemoryDiscoveryTopicLocalDataSource implements DiscoveryTopicLocalDataSource {
 
     private final List<DiscoveryTopic> allTopics = Collections.unmodifiableList(
             Arrays.asList(new DiscoveryTopic(
@@ -49,6 +49,11 @@ public class InMemoryDiscoverySearchRepository implements DiscoverySearchReposit
                     "京都夏日散步",
                     "从鸭川到祇园，交换安静旅行与城市观察。",
                     640
+            ),new DiscoveryTopic(
+                    8L,
+                    "断网时的本地话题缓存",
+                    "网络暂不可用时，仍可展示上次缓存的话题内容。",
+                    42
             ))
     );
 
