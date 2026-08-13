@@ -2,6 +2,7 @@ package com.mingzhiyuzi.awai.main.discovery.data;
 
 import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
 
+import java.io.IOException;
 import java.util.List;
 
 import io.reactivex.Single;
@@ -22,7 +23,12 @@ public class DiscoverySearchRepositoryImpl implements DiscoverySearchRepository 
     @Override
     public Single<List<DiscoveryTopic>> searchTopics(String keyword) {
         return remoteDataSource.searchTopics(keyword).onErrorResumeNext(
-                throwable -> localDataSource.searchTopics(keyword)
+                throwable -> {
+                    if(throwable instanceof IOException) {
+                        return localDataSource.searchTopics(keyword);
+                    }
+                    return Single.error(throwable);
+                }
         );
     }
 }

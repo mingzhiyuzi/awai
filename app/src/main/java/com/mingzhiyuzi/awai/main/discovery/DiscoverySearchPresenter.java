@@ -52,6 +52,9 @@ public class DiscoverySearchPresenter implements DiscoverySearchContract.Present
                 ? ""
                 : keyword.trim();
 
+        // 取消上一笔搜索
+        cancelCurrentSearch();
+
         if (normalizedKeyword.isEmpty()) {
             view.showInitial();
             return;
@@ -59,12 +62,6 @@ public class DiscoverySearchPresenter implements DiscoverySearchContract.Present
 
         view.showLoading();
 
-        // 取消上一笔搜索
-        if(currentSearchDisposable != null) {
-            // remove() 会把它从容器移除，并自动 dispose()。
-            compositeDisposable.remove(currentSearchDisposable);
-            currentSearchDisposable = null;
-        }
 
         // 搜索在 IO 线程执行，结果回到主线程更新 View。
         currentSearchDisposable = repository.searchTopics(normalizedKeyword)
@@ -93,6 +90,14 @@ public class DiscoverySearchPresenter implements DiscoverySearchContract.Present
 
         compositeDisposable.add(currentSearchDisposable);
 
+    }
+
+    private void cancelCurrentSearch() {
+        // remove() 会把它从容器移除，并自动 dispose()。
+        if (currentSearchDisposable != null) {
+            compositeDisposable.remove(currentSearchDisposable);
+            currentSearchDisposable = null;
+        }
     }
 
     @Override

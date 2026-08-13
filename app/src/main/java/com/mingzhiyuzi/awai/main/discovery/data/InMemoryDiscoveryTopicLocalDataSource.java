@@ -2,6 +2,7 @@ package com.mingzhiyuzi.awai.main.discovery.data;
 
 import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -63,6 +64,12 @@ public class InMemoryDiscoveryTopicLocalDataSource implements DiscoveryTopicLoca
 
         // 将所有英文字母转为小写，且使用区域无关（ROOT） 的规则
         String normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
+
+        if(normalizedKeyword.contains("强制失败")) {
+            return Single.error(
+                    new IllegalStateException("模拟本地缓存读取失败")
+            );
+        }
 
         /**
          * fromCallable 的含义是：先把搜索逻辑包装成一个 Single，此时它还没真正执行；

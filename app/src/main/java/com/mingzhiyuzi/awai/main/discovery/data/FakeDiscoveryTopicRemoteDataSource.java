@@ -49,7 +49,13 @@ public class FakeDiscoveryTopicRemoteDataSource implements DiscoveryTopicRemoteD
         // 将所有英文字母转为小写，且使用区域无关（ROOT） 的规则
         String normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
 
-        if(normalizedKeyword.contains("断网")) {
+        if (normalizedKeyword.contains("远端代码错误")) {
+            return Single.error(
+                    new IllegalStateException("远端代码错误不回退缓存")
+            );
+        }
+
+        if(normalizedKeyword.contains("断网") || normalizedKeyword.contains("强制失败")) {
             return Single.error(
                     new IOException("模拟网络连接失败")
             );

@@ -205,6 +205,10 @@ public class DiscoveryFragment extends Fragment implements DiscoverySearchContra
         Disposable keywordDisposable = keywordSubject
                 .map(String::trim)
                 .distinctUntilChanged()
+                /**
+                 * 最新一次输入后，连续等 1 秒没有新的输入
+                 * → 才搜索这个最新关键词。
+                 */
                 .debounce(1000L, TimeUnit.MILLISECONDS)
                 // observeOn(main) 的意思是：在这行代码之后，所有操作都切换到主线程（Android UI 线程）执行。
                 .observeOn(AndroidSchedulers.mainThread())
