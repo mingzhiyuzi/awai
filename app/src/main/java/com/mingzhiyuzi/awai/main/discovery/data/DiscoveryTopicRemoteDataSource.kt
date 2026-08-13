@@ -1,13 +1,8 @@
-package com.mingzhiyuzi.awai.main.discovery.data;
+package com.mingzhiyuzi.awai.main.discovery.data
 
-import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic;
+import com.mingzhiyuzi.awai.main.discovery.model.DiscoveryTopic
+import io.reactivex.Single
 
-import java.util.List;
-
-import io.reactivex.Single;
-
-public interface DiscoveryTopicRemoteDataSource {
-
-    Single<List<DiscoveryTopic>> searchTopics(String keyword);
-
+interface DiscoveryTopicRemoteDataSource {
+    fun searchTopics(keyword: String): Single<List<DiscoveryTopic>>
 }
