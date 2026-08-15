@@ -66,4 +66,16 @@
     <string name="profile_interest_tokyo_walk">东京散步</string>
     <string name="profile_interest_classical_music">古典音乐</string>
     <string name="profile_interest_travel_plan">旅行计划</string>
+    <string name="profile_recent_collect">近期收藏</string>
+    <string name="profile_collect_sengoku">战国武将图鉴</string>
+    <string name="profile_collect_komatsu_nana">小松菜奈电影片单</string>
+    <string name="profile_collect_xg">XG 现场舞台</string>
+    <string name="profile_collect_kamakura">镰仓胶片散步</string>
+    <string name="profile_collect_tokyo">东京秋日旅行计划</string>
+    <string name="profile_bio_title">个人简介</string>
+    <string name="profile_bio_content">在战国故事与现代城市之间收集片段。喜欢胶片颗粒、现场音乐和不赶时间的散步。</string>
+    <string name="profile_recent_post_title">最近动态</string>
+    <string name="profile_recent_post_content">在镰仓的海边拍完一卷胶片，回看时发现风比画面更早到达。下一次想带着战国地图去城下町走一遍。</string>
+    <string name="profile_travel_title">下一段旅行</string>
+    <string name="profile_travel_content">秋天去东京看展，再到川越寻找旧街的傍晚。已经收藏了路线、电影片单和 XG 的现场歌单。</string>
 </resources>

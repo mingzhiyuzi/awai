@@ -1,102 +1,330 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
     android:paddingStart="24dp"
     android:paddingEnd="24dp"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".main.profile.ProfileFragment">
 
-    <TextView
-        android:id="@+id/profileTitleText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="48dp"
-        android:text="@string/profile"
-        android:textSize="28sp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <com.mingzhiyuzi.awai.widget.AvatarProgressView
-        android:id="@+id/avatarProgressView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:avatarProgress="0.72"
-        app:progressColor="@android:color/holo_purple"
-        app:avatarContentDescription="@string/profile_avatar_upload_progress"
-        app:layout_constraintTop_toBottomOf="@id/profileTitleText"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <TextView
-        android:id="@+id/interestTitleText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/profile_interest_title"
-        android:textSize="18sp"
-        app:layout_constraintTop_toBottomOf="@id/avatarProgressView"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <com.mingzhiyuzi.awai.widget.FlowTagLayout
-        android:id="@+id/profileInterestTagLayout"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        app:layout_constraintTop_toBottomOf="@id/interestTitleText"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
         <TextView
-            android:id="@+id/interestSengokuHistory"
-            style="@style/ProfileInterestTag"
-            android:text="@string/profile_interest_sengoku_history" />
+            android:id="@+id/profileTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="48dp"
+            android:text="@string/profile"
+            android:textSize="28sp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <com.mingzhiyuzi.awai.widget.AvatarProgressView
+            android:id="@+id/avatarProgressView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:avatarProgress="0.72"
+            app:progressColor="@android:color/holo_purple"
+            app:avatarContentDescription="@string/profile_avatar_upload_progress"
+            app:layout_constraintTop_toBottomOf="@id/profileTitleText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <TextView
-            android:id="@+id/interestKomatsuNana"
-            style="@style/ProfileInterestTag"
-            android:text="@string/profile_interest_komatsu_nana" />
+            android:id="@+id/interestTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/profile_interest_title"
+            android:textSize="18sp"
+            app:layout_constraintTop_toBottomOf="@id/avatarProgressView"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <com.mingzhiyuzi.awai.widget.FlowTagLayout
+            android:id="@+id/profileInterestTagLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:layout_constraintTop_toBottomOf="@id/interestTitleText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <TextView
+                android:id="@+id/interestSengokuHistory"
+                style="@style/ProfileInterestTag"
+                android:text="@string/profile_interest_sengoku_history" />
+
+            <TextView
+                android:id="@+id/interestKomatsuNana"
+                style="@style/ProfileInterestTag"
+                android:text="@string/profile_interest_komatsu_nana" />
+
+            <TextView
+                android:id="@+id/interestXg"
+                style="@style/ProfileInterestTag"
+                android:text="@string/profile_interest_xg" />
+
+            <TextView
+                android:id="@+id/interestFilmPhotography"
+                style="@style/ProfileInterestTag"
+                android:text="@string/profile_interest_film_photography" />
+
+            <TextView
+                android:id="@+id/interestTokyoWalk"
+                style="@style/ProfileInterestTag"
+                android:text="@string/profile_interest_tokyo_walk" />
+
+            <TextView
+                android:id="@+id/interestClassicalMusic"
+                style="@style/ProfileInterestTag"
+                android:text="@string/profile_interest_classical_music" />
+
+            <TextView
+                android:id="@+id/interestTravelPlan"
+                style="@style/ProfileInterestTag"
+                android:text="@string/profile_interest_travel_plan" />
+
+        </com.mingzhiyuzi.awai.widget.FlowTagLayout>
+
 
         <TextView
-            android:id="@+id/interestXg"
-            style="@style/ProfileInterestTag"
-            android:text="@string/profile_interest_xg" />
+            android:id="@+id/recentCollectText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/profile_recent_collect"
+            android:textSize="18sp"
+            app:layout_constraintTop_toBottomOf="@id/profileInterestTagLayout"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <HorizontalScrollView
+            android:id="@+id/recentCollectScrollView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:scrollbars="none"
+            app:layout_constraintTop_toBottomOf="@id/recentCollectText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="136dp"
+                    android:layout_height="120dp"
+                    android:layout_marginEnd="12dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/post_like_inactive"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/profile_collect_sengoku" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="184dp"
+                    android:layout_height="120dp"
+                    android:layout_marginEnd="12dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/post_like_inactive"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/profile_collect_komatsu_nana" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="152dp"
+                    android:layout_height="120dp"
+                    android:layout_marginEnd="12dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/post_like_inactive"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/profile_collect_xg" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="168dp"
+                    android:layout_height="120dp"
+                    android:layout_marginEnd="12dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/post_like_inactive"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/profile_collect_kamakura" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="200dp"
+                    android:layout_height="120dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/post_like_inactive"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:padding="12dp"
+                        android:text="@string/profile_collect_tokyo" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+        </HorizontalScrollView>
 
         <TextView
-            android:id="@+id/interestFilmPhotography"
-            style="@style/ProfileInterestTag"
-            android:text="@string/profile_interest_film_photography" />
+            android:id="@+id/profileBioTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/profile_bio_title"
+            android:textSize="18sp"
+            app:layout_constraintTop_toBottomOf="@id/recentCollectScrollView"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/profileBioCard"
+            android:layout_width="0dp"
+            android:layout_height="132dp"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/post_like_inactive"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/profileBioTitleText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/profile_bio_content"
+                android:textSize="16sp" />
+
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            android:id="@+id/interestTokyoWalk"
-            style="@style/ProfileInterestTag"
-            android:text="@string/profile_interest_tokyo_walk" />
+            android:id="@+id/profileRecentPostTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/profile_recent_post_title"
+            android:textSize="18sp"
+            app:layout_constraintTop_toBottomOf="@id/profileBioCard"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/profileRecentPostCard"
+            android:layout_width="0dp"
+            android:layout_height="144dp"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/post_like_inactive"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/profileRecentPostTitleText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/profile_recent_post_content"
+                android:textSize="16sp" />
+
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            android:id="@+id/interestClassicalMusic"
-            style="@style/ProfileInterestTag"
-            android:text="@string/profile_interest_classical_music" />
+            android:id="@+id/profileTravelTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/profile_travel_title"
+            android:textSize="18sp"
+            app:layout_constraintTop_toBottomOf="@id/profileRecentPostCard"
+            app:layout_constraintStart_toStartOf="parent" />
 
-        <TextView
-            android:id="@+id/interestTravelPlan"
-            style="@style/ProfileInterestTag"
-            android:text="@string/profile_interest_travel_plan" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/profileTravelCard"
+            android:layout_width="0dp"
+            android:layout_height="144dp"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/post_like_inactive"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/profileTravelTitleText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
-    </com.mingzhiyuzi.awai.widget.FlowTagLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/profile_travel_content"
+                android:textSize="16sp" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/logoutButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:text="@string/logout"
-        android:visibility="visible"
-        app:layout_constraintTop_toBottomOf="@id/profileInterestTagLayout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:visibility="visible" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/logoutButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="@string/logout"
+            android:visibility="visible"
+            app:layout_constraintTop_toBottomOf="@id/profileTravelCard"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:visibility="visible" />
 
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+
+</androidx.core.widget.NestedScrollView>
