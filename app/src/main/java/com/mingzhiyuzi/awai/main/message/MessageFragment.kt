@@ -1,12 +1,11 @@
 package com.mingzhiyuzi.awai.main.message
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentMessageBinding
 
@@ -15,20 +14,12 @@ import com.mingzhiyuzi.awai.databinding.FragmentMessageBinding
  */
 class MessageFragment : Fragment() {
 
-    private val TAG = "MessageFragment"
     private var _binding: FragmentMessageBinding? = null
     private val binding: FragmentMessageBinding
         get() = requireNotNull(_binding)
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private val incomingMessageRunnable = Runnable {
-        unreadMessageCount++
-        binding.unreadMessageCountText.text =
-            getString(R.string.unread_message_count, unreadMessageCount)
-        binding.messageStatusText.text = getString(R.string.message_received)
-    }
+    private val messageViewModel: MessageViewModel by viewModels()
 
-    private var unreadMessageCount = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -41,37 +32,42 @@ class MessageFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        initView()
         initListeners()
-    }
-
-    private fun initView() {
-        binding.unreadMessageCountText.text =
-            getString(R.string.unread_message_count, unreadMessageCount)
+        initObserve()
     }
 
     private fun initListeners() {
         binding.messageReceiveButton.setOnClickListener {
             // 加载中消息提示
-            binding.messageStatusText.text =
-                getString(R.string.message_waiting)
-
-            mainHandler.postDelayed(incomingMessageRunnable, 2000)
+            messageViewModel.receiveMessage()
         }
         binding.messageCancelButton.setOnClickListener {
-            cancelIncomingMessage()
-            binding.messageStatusText.text = getString(R.string.message_cancelled)
+            messageViewModel.cancelReceiveMessage()
         }
     }
 
-    // region handler
-    private fun cancelIncomingMessage() {
-        mainHandler.removeCallbacks(incomingMessageRunnable)
+    private fun initObserve() {
+
+        messageViewModel.uiState.observe(viewLifecycleOwner) { uiState ->
+            binding.messageStatusText.text = getString(uiState.statusResId)
+
+            binding.unreadMessageCountText.text =
+                getString(
+                    R.string.unread_message_count,
+                    uiState.unreadCount
+                )
+
+            binding.messageReceiveButton.isEnabled = !uiState.isReceiving
+
+            binding.messageCancelButton.isEnabled = uiState.isReceiving
+
+        }
+
     }
-    // endregion
+
+
 
     override fun onDestroyView() {
-        cancelIncomingMessage()
         _binding = null
         super.onDestroyView()
     }
