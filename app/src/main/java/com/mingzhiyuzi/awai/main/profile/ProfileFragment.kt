@@ -1,15 +1,23 @@
 package com.mingzhiyuzi.awai.main.profile
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.mingzhiyuzi.awai.AwaiApplication
+import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentProfileBinding
 import com.mingzhiyuzi.awai.login.LoginActivity
+import com.mingzhiyuzi.awai.main.profile.service.AvatarUploadService
 
 /**
  * 个人中心页面
@@ -21,6 +29,22 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding: FragmentProfileBinding
         get() = requireNotNull(_binding)
+
+    private val requestNotificationPermission =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                startAvatarUploadService()
+            } else {
+                Toast.makeText(
+                    requireContext(),
+                    R.string.avatar_upload_notification_permission_required,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
 
 
     override fun onCreateView(
@@ -56,6 +80,24 @@ class ProfileFragment : Fragment() {
 
             binding.avatarProgressView.setAvatarProgress(updateProgress)
         }
+
+        binding.startAvatarUploadButton.setOnClickListener {
+            val notificationPermissionGranted =
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(
+                            requireContext(),
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+
+            if (notificationPermissionGranted) {
+                startAvatarUploadService()
+            } else {
+                requestNotificationPermission.launch(
+                    Manifest.permission.POST_NOTIFICATIONS
+                )
+            }
+        }
+
     }
 
     private fun initInterestTagListeners() {
@@ -91,6 +133,20 @@ class ProfileFragment : Fragment() {
     }
 
     // region 事件处理
+
+    // region service相关
+    private fun startAvatarUploadService() {
+        val intent = Intent(
+            requireContext(),
+            AvatarUploadService::class.java
+        )
+
+        ContextCompat.startForegroundService(
+            requireContext(),
+            intent
+        )
+    }
+    // endregion
     /**
      * 为什么使用 CLEAR_TASK
      * 如果只执行：

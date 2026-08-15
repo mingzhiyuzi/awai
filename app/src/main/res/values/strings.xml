@@ -57,6 +57,7 @@
     <string name="discovery_search_error">错误提示</string>
     <string name="discovery_search_empty">空结果提示</string>
     <string name="discovery_topic_post_count">%1$d 条动态</string>
+
     <string name="profile_interest_title">兴趣标签</string>
     <string name="profile_avatar_upload_progress">用户头像上传进度</string>
     <string name="profile_interest_sengoku_history">战国史</string>
@@ -78,4 +79,11 @@
     <string name="profile_recent_post_content">在镰仓的海边拍完一卷胶片，回看时发现风比画面更早到达。下一次想带着战国地图去城下町走一遍。</string>
     <string name="profile_travel_title">下一段旅行</string>
     <string name="profile_travel_content">秋天去东京看展，再到川越寻找旧街的傍晚。已经收藏了路线、电影片单和 XG 的现场歌单。</string>
+    <string name="profile_avatar_upload">模拟上传头像</string>
+
+    <string name="avatar_upload_channel_name">头像上传</string>
+    <string name="avatar_upload_notification_title">正在上传头像</string>
+    <string name="avatar_upload_notification_content">上传准备中</string>
+    <string name="avatar_upload_notification_permission_required">请允许通知权限，以展示头像上传进度</string>
+
 </resources>
