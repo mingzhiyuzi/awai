@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.mingzhiyuzi.awai.AwaiApplication
 import com.mingzhiyuzi.awai.databinding.FragmentProfileBinding
 import com.mingzhiyuzi.awai.login.LoginActivity
@@ -14,6 +15,8 @@ import com.mingzhiyuzi.awai.login.LoginActivity
  * 个人中心页面
  */
 class ProfileFragment : Fragment() {
+
+    private val profileViewModel: ProfileViewModel by viewModels()
 
     private var _binding: FragmentProfileBinding? = null
     private val binding: FragmentProfileBinding
@@ -33,6 +36,8 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initListeners()
+        initInterestTagListeners()
+        initObserve()
     }
 
     private fun initListeners() {
@@ -52,6 +57,33 @@ class ProfileFragment : Fragment() {
             binding.avatarProgressView.setAvatarProgress(updateProgress)
         }
     }
+
+    private fun initInterestTagListeners() {
+        val tagLayout = binding.profileInterestTagLayout
+
+        for (index in 0 until tagLayout.childCount) {
+            tagLayout.getChildAt(index).setOnClickListener { tagView ->
+                profileViewModel.toggleInterestTag(tagView.id)
+            }
+        }
+
+    }
+
+    private fun initObserve() {
+
+        profileViewModel.uiState.observe(viewLifecycleOwner) { uiState ->
+            val tagLayout = binding.profileInterestTagLayout
+            for (index in 0 until tagLayout.childCount) {
+
+                val tagView = tagLayout.getChildAt(index)
+                tagView.isSelected = uiState.selectedInterestIds.contains(tagView.id)
+
+            }
+
+        }
+
+    }
+
 
     override fun onDestroyView() {
         _binding = null

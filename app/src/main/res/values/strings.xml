@@ -57,4 +57,13 @@
     <string name="discovery_search_error">错误提示</string>
     <string name="discovery_search_empty">空结果提示</string>
     <string name="discovery_topic_post_count">%1$d 条动态</string>
+    <string name="profile_interest_title">兴趣标签</string>
+    <string name="profile_avatar_upload_progress">用户头像上传进度</string>
+    <string name="profile_interest_sengoku_history">战国史</string>
+    <string name="profile_interest_komatsu_nana">小松菜奈</string>
+    <string name="profile_interest_xg">XG</string>
+    <string name="profile_interest_film_photography">胶片摄影</string>
+    <string name="profile_interest_tokyo_walk">东京散步</string>
+    <string name="profile_interest_classical_music">古典音乐</string>
+    <string name="profile_interest_travel_plan">旅行计划</string>
 </resources>
