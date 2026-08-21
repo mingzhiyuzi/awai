@@ -1,15 +1,17 @@
 package com.mingzhiyuzi.awai.main.profile.service
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
-import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -22,55 +24,51 @@ class AvatarUploadService : Service() {
         private const val TAG = "AvatarUploadService"
         private const val CHANNEL_ID = "avatar_upload"
         private const val NOTIFICATION_ID = 1001
-        private const val UPLOAD_DURATION_MILLIS = 5_000L
         private const val PROGRESS_UPDATE_INTERVAL_MILLIS = 1_000L
         private const val PROGRESS_STEP = 20
     }
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var uploadProgress = 0
-    private var activeStartId = 0
+    // 上传任务工作流程
+    private lateinit var uploadWorkThread: HandlerThread
+    private lateinit var uploadWorkHandler: Handler
 
-    private val updateUploadProgressRunnable = object :Runnable {
+    private val uploadLock = Any()
 
-        override fun run() {
-
-            uploadProgress += PROGRESS_STEP
-
-            NotificationManagerCompat
-                .from(this@AvatarUploadService)
-                .notify(NOTIFICATION_ID, buildUploadNotification())
-
-            if(uploadProgress >= 100) {
-                stopSelf(activeStartId)
-            }else {
-                // 自己把自己再次投递，形成循环
-                mainHandler.postDelayed(
-                    this,
-                    PROGRESS_UPDATE_INTERVAL_MILLIS
-                )
-            }
-        }
-
-    }
+    private var activeUploadRunnable: Runnable? = null
 
     override fun onCreate() {
         Log.d(TAG, "onCreate")
         super.onCreate()
         createNotificationChannel()
+        uploadWorkThread = HandlerThread("AvatarUploadWorker").apply {
+            start()
+        }
+        uploadWorkHandler = Handler(uploadWorkThread.looper)
+
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "onStartCommand, startId=$startId")
+
+
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
-            buildUploadNotification(),
+            buildUploadNotification(0),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
 
-        // 模拟上传过程
+        val uploadRunnable = createUploadProgressRunnable(startId)
 
+        synchronized(uploadLock) {
+            uploadWorkHandler.removeCallbacksAndMessages(null)
+            activeUploadRunnable = uploadRunnable
+        }
+
+        uploadWorkHandler.postDelayed(
+            uploadRunnable,
+            PROGRESS_UPDATE_INTERVAL_MILLIS
+        )
 
         return START_NOT_STICKY
     }
@@ -81,6 +79,13 @@ class AvatarUploadService : Service() {
 
     override fun onDestroy() {
         Log.d(TAG, "onDestroy")
+
+        synchronized(uploadLock) {
+            activeUploadRunnable = null
+            uploadWorkHandler.removeCallbacksAndMessages(null)
+        }
+
+        uploadWorkThread.quitSafely()
         super.onDestroy()
     }
 
@@ -92,25 +97,76 @@ class AvatarUploadService : Service() {
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.avatar_upload_channel_name),
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_HIGH
         )
 
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(channel)
     }
 
-    private fun buildUploadNotification(): Notification {
+    private fun buildUploadNotification(uploadProgress: Int): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_profile_24)
             .setContentTitle(
                 getString(R.string.avatar_upload_notification_title)
             )
             .setContentText(
-                getString(R.string.avatar_upload_notification_content)
+                getString(R.string.avatar_upload_notification_progress, uploadProgress)
             )
+            .setProgress(100, uploadProgress, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
+    }
+
+    private fun createUploadProgressRunnable(startId: Int): Runnable {
+
+        return object : Runnable {
+
+            private var uploadProgress = 0
+
+            override fun run() {
+
+                synchronized(uploadLock) {
+
+                    // 对象身份比较
+                    if (activeUploadRunnable !== this) {
+                        return
+                    }
+
+                    uploadProgress += PROGRESS_STEP
+
+                    val notificationManager = NotificationManagerCompat.from(
+                        this@AvatarUploadService
+                    )
+
+                    val hasNotificationPermission =
+                        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                                checkSelfPermission(
+                                    Manifest.permission.POST_NOTIFICATIONS
+                                ) == PackageManager.PERMISSION_GRANTED
+
+                    if (hasNotificationPermission && notificationManager.areNotificationsEnabled()) {
+                        notificationManager.notify(
+                            NOTIFICATION_ID,
+                            buildUploadNotification(uploadProgress)
+                        )
+                    }
+
+                    // 模拟上传完成
+                    if (uploadProgress >= 100) {
+                        activeUploadRunnable = null
+                        stopSelf(startId)
+                    } else {
+                        uploadWorkHandler.postDelayed(this, PROGRESS_UPDATE_INTERVAL_MILLIS)
+                    }
+
+                }
+
+            }
+
+        }
+
     }
 
 
