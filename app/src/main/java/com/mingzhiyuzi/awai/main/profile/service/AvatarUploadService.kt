@@ -26,6 +26,7 @@ class AvatarUploadService : Service() {
         private const val NOTIFICATION_ID = 1001
         private const val PROGRESS_UPDATE_INTERVAL_MILLIS = 1_000L
         private const val PROGRESS_STEP = 20
+        const val ACTION_AVATAR_UPLOAD_FINISHED = "com.mingzhiyuzi.awai.action.AVATAR_UPLOAD_FINISHED"
     }
 
     // 上传任务工作流程
@@ -156,6 +157,8 @@ class AvatarUploadService : Service() {
                     // 模拟上传完成
                     if (uploadProgress >= 100) {
                         activeUploadRunnable = null
+                        // 上传完成，发送服务完成广播
+                        sendBroadcast(Intent(ACTION_AVATAR_UPLOAD_FINISHED).setPackage(packageName))
                         stopSelf(startId)
                     } else {
                         uploadWorkHandler.postDelayed(this, PROGRESS_UPDATE_INTERVAL_MILLIS)

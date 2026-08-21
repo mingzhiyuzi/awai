@@ -1,10 +1,14 @@
 package com.mingzhiyuzi.awai.main.profile
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -45,6 +49,35 @@ class ProfileFragment : Fragment() {
             }
         }
 
+    // 定义广播接收器
+    private val avatarUploadFinishedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // 上传完成，更新UI
+            if (intent.action == AvatarUploadService.ACTION_AVATAR_UPLOAD_FINISHED) {
+                Toast.makeText(context, R.string.avatar_upload_finished, Toast.LENGTH_SHORT).show()
+            }
+
+        }
+
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // 注册广播接收器
+        ContextCompat.registerReceiver(
+            requireContext(),
+            avatarUploadFinishedReceiver,
+            IntentFilter(AvatarUploadService.ACTION_AVATAR_UPLOAD_FINISHED),
+            // RECEIVER_NOT_EXPORTED 很重要：这是本应用内部广播，不接受其他 App 发来的同名广播
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
+    override fun onStop() {
+        // 注销广播接收器
+        requireContext().unregisterReceiver(avatarUploadFinishedReceiver)
+        super.onStop()
+    }
 
 
     override fun onCreateView(

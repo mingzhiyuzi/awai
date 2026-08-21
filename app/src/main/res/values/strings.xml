@@ -86,5 +86,6 @@
     <string name="avatar_upload_notification_content">上传准备中</string>
     <string name="avatar_upload_notification_permission_required">请允许通知权限，以展示头像上传进度</string>
     <string name="avatar_upload_notification_progress">正在上传头像：%1$d%%</string>
+    <string name="avatar_upload_finished">头像上传完成</string>
 
 </resources>
