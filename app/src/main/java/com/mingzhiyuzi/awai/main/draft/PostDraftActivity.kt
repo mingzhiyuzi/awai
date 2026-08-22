@@ -1,0 +1,271 @@
+package com.mingzhiyuzi.awai.main.draft
+
+import android.content.ContentValues
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.BundleCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.mingzhiyuzi.awai.R
+import com.mingzhiyuzi.awai.databinding.ActivityPostDraftBinding
+import com.mingzhiyuzi.awai.main.draft.provider.DraftContract
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
+
+class PostDraftActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityPostDraftBinding
+
+    private var currentDraftUri: Uri? = null
+
+    companion object {
+        private const val STATE_CURRENT_DRAFT_URI =
+            "state_current_draft_uri"
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        binding = ActivityPostDraftBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(
+            binding.main
+        ) { view, insets ->
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+
+            insets
+        }
+
+        currentDraftUri = savedInstanceState?.let { state ->
+            BundleCompat.getParcelable(
+                state,
+                STATE_CURRENT_DRAFT_URI,
+                Uri::class.java
+            )
+        }
+
+        updateDeleteButtonEnableState()
+
+        initListeners()
+
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+
+        currentDraftUri?.let { uri ->
+            outState.putParcelable(
+                STATE_CURRENT_DRAFT_URI,
+                uri
+            )
+        }
+
+    }
+
+    private fun initListeners() {
+        binding.saveDraftButton.setOnClickListener {
+            saveDraft()
+        }
+
+
+        binding.deleteCurrentDraftButton.setOnClickListener {
+            deleteCurrentDraft()
+        }
+    }
+
+    private fun saveDraft() {
+
+        val content = binding.draftContentEditText.text?.toString()?.trim().orEmpty()
+
+        if (content.isEmpty()) {
+            binding.postDraftContentInputLayout.error = getString(
+                R.string.post_draft_content_required
+            )
+            return
+        }
+
+        binding.postDraftContentInputLayout.error = null
+        binding.saveDraftButton.isEnabled = false
+        binding.deleteCurrentDraftButton.isEnabled = false
+
+        val values = ContentValues().apply {
+            put(DraftContract.COLUMN_CONTENT, content)
+            put(
+                DraftContract.COLUMN_UPDATED_AT_MILLIS,
+                System.currentTimeMillis()
+            )
+        }
+
+        val existingDraftUri = currentDraftUri
+
+        lifecycleScope.launch {
+
+            try {
+                val savedUri = withContext(Dispatchers.IO) {
+                    if (existingDraftUri == null) {
+                        requireNotNull(
+                            contentResolver.insert(
+                                DraftContract.POST_DRAFTS_URI,
+                                values
+                            )
+                        ) {
+                            "Provider 未返回新增草稿的 URI"
+                        }
+                    } else {
+                        val updatedCount = contentResolver.update(
+                            existingDraftUri,
+                            values,
+                            null,
+                            null
+                        )
+
+                        check(updatedCount == 1) {
+                            "草稿更新失败，受影响行数：$updatedCount"
+                        }
+
+                        existingDraftUri
+                    }
+                }
+
+                currentDraftUri = savedUri
+
+                val draftCount = withContext(Dispatchers.IO) {
+                    queryDraftCount()
+                }
+
+                val savedContent = withContext(Dispatchers.IO) {
+                    queryDraftContent(savedUri)
+                }
+
+                binding.draftSaveStateText.text = getString(
+                    R.string.post_draft_save_success,
+                    savedUri.lastPathSegment,
+                    draftCount,
+                    savedContent ?: getString(R.string.post_draft_readback_empty)
+                )
+
+            } catch (exception: Exception) {
+
+                if (exception is CancellationException) {
+                    throw exception
+                }
+
+                binding.draftSaveStateText.text = getString(
+                    R.string.post_draft_save_failure
+                )
+            } finally {
+                binding.saveDraftButton.isEnabled = true
+                updateDeleteButtonEnableState()
+            }
+
+        }
+
+    }
+
+    private fun deleteCurrentDraft() {
+        val draftUri = currentDraftUri ?: return
+
+        binding.saveDraftButton.isEnabled = false
+        binding.deleteCurrentDraftButton.isEnabled = false
+
+        lifecycleScope.launch {
+
+            try {
+                val deletedCount = withContext(Dispatchers.IO) {
+                    contentResolver.delete(
+                        draftUri,
+                        null,
+                        null
+                    )
+                }
+
+                check(deletedCount == 1) {
+                    "草稿删除失败，受影响行数：$deletedCount"
+                }
+
+                currentDraftUri = null
+                binding.draftContentEditText.text?.clear()
+
+                val draftCount = withContext(Dispatchers.IO) {
+                    queryDraftCount()
+                }
+
+                binding.draftSaveStateText.text = getString(
+                    R.string.post_draft_delete_success,
+                    draftCount
+                )
+
+            } catch (exception: Exception) {
+                if (exception is CancellationException) {
+                    throw exception
+                }
+
+                binding.draftSaveStateText.text = getString(
+                    R.string.post_draft_delete_failure
+                )
+            } finally {
+                binding.saveDraftButton.isEnabled = true
+                updateDeleteButtonEnableState()
+            }
+
+
+        }
+
+    }
+
+    private fun queryDraftCount(): Int {
+
+        return contentResolver.query(
+            DraftContract.POST_DRAFTS_URI,
+            arrayOf(DraftContract.COLUMN_ID),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            cursor.count
+        } ?: 0
+
+    }
+
+    private fun queryDraftContent(uri: Uri): String? {
+
+        return contentResolver.query(
+            uri,
+            arrayOf(DraftContract.COLUMN_CONTENT),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+
+            if (cursor.moveToFirst()) {
+                val contentColumnIndex = cursor.getColumnIndexOrThrow(
+                    DraftContract.COLUMN_CONTENT
+                )
+                cursor.getString(contentColumnIndex)
+            } else {
+                null
+            }
+
+        }
+
+    }
+
+    private fun updateDeleteButtonEnableState() {
+        binding.deleteCurrentDraftButton.isEnabled = currentDraftUri != null
+    }
+
+}

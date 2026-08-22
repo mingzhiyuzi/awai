@@ -18,6 +18,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Awai">
+        <activity
+            android:name=".main.draft.PostDraftActivity"
+            android:exported="false" />
 
         <service
             android:name=".main.message.service.MessageConnectionService"
@@ -26,7 +29,7 @@
             android:name=".main.profile.service.AvatarUploadService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="dataSync"/>
+            android:foregroundServiceType="dataSync" />
 
         <activity
             android:name=".postdetail.PostDetailActivity"
@@ -43,6 +46,11 @@
         </activity>
         <activity
             android:name=".main.MainActivity"
+            android:exported="false" />
+
+        <provider
+            android:name=".main.draft.provider.DraftContentProvider"
+            android:authorities="com.mingzhiyuzi.awai.draftprovider"
             android:exported="false" />
     </application>
 

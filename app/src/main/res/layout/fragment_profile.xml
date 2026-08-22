@@ -46,6 +46,17 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/openPostDraftButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/profile_open_post_draft"
+            android:textSize="18sp"
+            app:layout_constraintTop_toBottomOf="@id/startAvatarUploadButton"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
         <TextView
             android:id="@+id/interestTitleText"
             android:layout_width="wrap_content"
@@ -53,7 +64,7 @@
             android:layout_marginTop="12dp"
             android:text="@string/profile_interest_title"
             android:textSize="18sp"
-            app:layout_constraintTop_toBottomOf="@id/startAvatarUploadButton"
+            app:layout_constraintTop_toBottomOf="@id/openPostDraftButton"
             app:layout_constraintStart_toStartOf="parent" />
 
         <com.mingzhiyuzi.awai.widget.FlowTagLayout

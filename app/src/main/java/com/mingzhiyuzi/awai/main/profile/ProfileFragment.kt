@@ -21,6 +21,7 @@ import com.mingzhiyuzi.awai.AwaiApplication
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentProfileBinding
 import com.mingzhiyuzi.awai.login.LoginActivity
+import com.mingzhiyuzi.awai.main.draft.PostDraftActivity
 import com.mingzhiyuzi.awai.main.profile.service.AvatarUploadService
 
 /**
@@ -129,6 +130,10 @@ class ProfileFragment : Fragment() {
                     Manifest.permission.POST_NOTIFICATIONS
                 )
             }
+        }
+
+        binding.openPostDraftButton.setOnClickListener {
+            startActivity(Intent(requireContext(), PostDraftActivity::class.java))
         }
 
     }
