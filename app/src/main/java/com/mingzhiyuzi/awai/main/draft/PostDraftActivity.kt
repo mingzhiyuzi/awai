@@ -1,8 +1,11 @@
 package com.mingzhiyuzi.awai.main.draft
 
 import android.content.ContentValues
+import android.database.ContentObserver
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.BundleCompat
@@ -23,9 +26,34 @@ class PostDraftActivity : AppCompatActivity() {
 
     private var currentDraftUri: Uri? = null
 
+    private val draftContentObserver = object : ContentObserver(
+        Handler(Looper.getMainLooper())
+    ) {
+
+        override fun onChange(
+            selfChange: Boolean,
+            uri: Uri?
+        ) {
+            super.onChange(selfChange, uri)
+            refreshDraftCount()
+        }
+
+    }
+
     companion object {
         private const val STATE_CURRENT_DRAFT_URI =
             "state_current_draft_uri"
+    }
+
+    override fun onStart() {
+        super.onStart()
+        contentResolver.registerContentObserver(
+            DraftContract.POST_DRAFTS_URI,
+            true,
+            draftContentObserver
+        )
+
+        refreshDraftCount()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +102,13 @@ class PostDraftActivity : AppCompatActivity() {
             )
         }
 
+    }
+
+    override fun onStop() {
+        contentResolver.unregisterContentObserver(
+            draftContentObserver
+        )
+        super.onStop()
     }
 
     private fun initListeners() {
@@ -143,9 +178,6 @@ class PostDraftActivity : AppCompatActivity() {
 
                 currentDraftUri = savedUri
 
-                val draftCount = withContext(Dispatchers.IO) {
-                    queryDraftCount()
-                }
 
                 val savedContent = withContext(Dispatchers.IO) {
                     queryDraftContent(savedUri)
@@ -154,7 +186,6 @@ class PostDraftActivity : AppCompatActivity() {
                 binding.draftSaveStateText.text = getString(
                     R.string.post_draft_save_success,
                     savedUri.lastPathSegment,
-                    draftCount,
                     savedContent ?: getString(R.string.post_draft_readback_empty)
                 )
 
@@ -200,13 +231,8 @@ class PostDraftActivity : AppCompatActivity() {
                 currentDraftUri = null
                 binding.draftContentEditText.text?.clear()
 
-                val draftCount = withContext(Dispatchers.IO) {
-                    queryDraftCount()
-                }
-
                 binding.draftSaveStateText.text = getString(
-                    R.string.post_draft_delete_success,
-                    draftCount
+                    R.string.post_draft_delete_success
                 )
 
             } catch (exception: Exception) {
@@ -225,6 +251,19 @@ class PostDraftActivity : AppCompatActivity() {
 
         }
 
+    }
+
+    private fun refreshDraftCount() {
+        lifecycleScope.launch {
+            val draftCount = withContext(Dispatchers.IO) {
+                queryDraftCount()
+            }
+
+            binding.draftCountText.text = getString(
+                R.string.post_draft_count,
+                draftCount
+            )
+        }
     }
 
     private fun queryDraftCount(): Int {

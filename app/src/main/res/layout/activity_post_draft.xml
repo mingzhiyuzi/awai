@@ -81,4 +81,18 @@
         app:layout_constraintTop_toBottomOf="@id/deleteCurrentDraftButton"
         tools:text="草稿已保存" />
 
+    <TextView
+        android:id="@+id/draftCountText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="24dp"
+        android:gravity="center"
+        android:textAlignment="center"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/draftSaveStateText"
+        tools:text="草稿箱当前共 2 条草稿" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -92,17 +92,16 @@
     <string name="post_draft_save">保存草稿</string>
 
     <string name="post_draft_content_required">请输入草稿内容</string>
-    <string name="post_draft_save_success">
-    草稿已保存，ID：%1$s；当前共 %2$d 条
-    已读回：%3$s
-</string>
+    <string name="post_draft_save_success">草稿已保存，ID：%1$s\n已读回：%2$s</string>
 
     <string name="post_draft_readback_empty">未读取到正文</string>
     <string name="post_draft_save_failure">草稿保存失败，请稍后重试</string>
     <string name="profile_open_post_draft">编辑动态草稿</string>
 
     <string name="post_draft_delete">删除当前草稿</string>
-    <string name="post_draft_delete_success">草稿已删除，当前共 %1$d 条</string>
+    <string name="post_draft_delete_success">草稿已删除</string>
     <string name="post_draft_delete_failure">草稿删除失败，请稍后重试</string>
+    <string name="post_draft_count">草稿箱当前共 %1$d 条草稿</string>
+
 
 </resources>
