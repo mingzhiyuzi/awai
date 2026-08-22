@@ -30,6 +30,10 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".main.message.ipc.MessageSyncIpcService"
+            android:exported="false"
+            android:process=":message_sync" />
 
         <activity
             android:name=".postdetail.PostDetailActivity"
