@@ -67,6 +67,20 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/saveDraftButton" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/shareCurrentDraftButton"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="24dp"
+        android:enabled="false"
+        android:text="@string/post_draft_share"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/deleteCurrentDraftButton" />
+
     <TextView
         android:id="@+id/draftSaveStateText"
         android:layout_width="0dp"
@@ -78,7 +92,7 @@
         android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/deleteCurrentDraftButton"
+        app:layout_constraintTop_toBottomOf="@id/shareCurrentDraftButton"
         tools:text="草稿已保存" />
 
     <TextView

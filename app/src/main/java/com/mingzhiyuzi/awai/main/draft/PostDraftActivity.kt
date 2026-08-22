@@ -1,6 +1,8 @@
 package com.mingzhiyuzi.awai.main.draft
 
+import android.content.ClipData
 import android.content.ContentValues
+import android.content.Intent
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Bundle
@@ -8,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,6 +21,7 @@ import com.mingzhiyuzi.awai.main.draft.provider.DraftContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 
 class PostDraftActivity : AppCompatActivity() {
@@ -86,7 +90,7 @@ class PostDraftActivity : AppCompatActivity() {
             )
         }
 
-        updateDeleteButtonEnableState()
+        updateDraftActionButtonsState()
 
         initListeners()
 
@@ -120,6 +124,10 @@ class PostDraftActivity : AppCompatActivity() {
         binding.deleteCurrentDraftButton.setOnClickListener {
             deleteCurrentDraft()
         }
+
+        binding.shareCurrentDraftButton.setOnClickListener {
+            shareCurrentDraft()
+        }
     }
 
     private fun saveDraft() {
@@ -136,6 +144,7 @@ class PostDraftActivity : AppCompatActivity() {
         binding.postDraftContentInputLayout.error = null
         binding.saveDraftButton.isEnabled = false
         binding.deleteCurrentDraftButton.isEnabled = false
+        binding.shareCurrentDraftButton.isEnabled = false
 
         val values = ContentValues().apply {
             put(DraftContract.COLUMN_CONTENT, content)
@@ -200,7 +209,7 @@ class PostDraftActivity : AppCompatActivity() {
                 )
             } finally {
                 binding.saveDraftButton.isEnabled = true
-                updateDeleteButtonEnableState()
+                updateDraftActionButtonsState()
             }
 
         }
@@ -212,6 +221,7 @@ class PostDraftActivity : AppCompatActivity() {
 
         binding.saveDraftButton.isEnabled = false
         binding.deleteCurrentDraftButton.isEnabled = false
+        binding.shareCurrentDraftButton.isEnabled = false
 
         lifecycleScope.launch {
 
@@ -245,7 +255,7 @@ class PostDraftActivity : AppCompatActivity() {
                 )
             } finally {
                 binding.saveDraftButton.isEnabled = true
-                updateDeleteButtonEnableState()
+                updateDraftActionButtonsState()
             }
 
 
@@ -303,8 +313,103 @@ class PostDraftActivity : AppCompatActivity() {
 
     }
 
-    private fun updateDeleteButtonEnableState() {
-        binding.deleteCurrentDraftButton.isEnabled = currentDraftUri != null
+    private fun updateDraftActionButtonsState() {
+        val hasCurrentDraft = currentDraftUri != null
+
+        binding.deleteCurrentDraftButton.isEnabled = hasCurrentDraft
+        binding.shareCurrentDraftButton.isEnabled = hasCurrentDraft
     }
+
+    // region 分享
+    private fun shareCurrentDraft() {
+
+        val draftUri = currentDraftUri ?: return
+
+        binding.saveDraftButton.isEnabled = false
+        binding.deleteCurrentDraftButton.isEnabled = false
+        binding.shareCurrentDraftButton.isEnabled = false
+
+        lifecycleScope.launch {
+
+            try {
+                val fileUri = withContext(Dispatchers.IO) {
+                    exportDraftToCache(draftUri)
+                }
+
+                /**
+                 * 通过系统分享面板，将导出的草稿文本文件交给其他应用。
+                 */
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_STREAM, fileUri)
+                    clipData = ClipData.newRawUri(
+                        "post_draft",
+                        fileUri
+                    )
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+
+                startActivity(
+                    Intent.createChooser(
+                        shareIntent,
+                        getString(R.string.post_draft_share_chooser_title)
+                    )
+                )
+
+            }catch (exception: Exception) {
+                if (exception is CancellationException) {
+                    throw exception
+                }
+
+                binding.draftSaveStateText.text = getString(
+                    R.string.post_draft_share_failure
+                )
+            } finally {
+                binding.saveDraftButton.isEnabled = true
+                updateDraftActionButtonsState()
+            }
+
+        }
+
+    }
+
+
+    private fun exportDraftToCache(
+        draftUri: Uri
+    ): Uri  {
+        val draftContent = requireNotNull(
+            queryDraftContent(draftUri)
+        ) {
+            "未找到要分享的草稿正文"
+        }
+
+        val exportDirectory = File(
+            cacheDir,
+            "post_draft_exports"
+        )
+
+        if (!exportDirectory.exists() && !exportDirectory.mkdirs()) {
+            error("无法创建草稿导出目录")
+        }
+
+        val exportFile = File(
+            exportDirectory,
+            "post_draft_${draftUri.lastPathSegment}.txt"
+        )
+
+        exportFile.writeText(
+            draftContent,
+            Charsets.UTF_8
+        )
+
+        return FileProvider.getUriForFile(
+            this,
+            "$packageName.draftfiles",
+            exportFile
+        )
+
+    }
+
+    // endregion
 
 }

@@ -52,6 +52,19 @@
             android:name=".main.draft.provider.DraftContentProvider"
             android:authorities="com.mingzhiyuzi.awai.draftprovider"
             android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.draftfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/draft_file_paths" />
+
+        </provider>
+
     </application>
 
 </manifest>
