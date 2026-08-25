@@ -286,16 +286,17 @@
 
 当前状态：
 
-- 第 1～3 周已完成并已提交：Java 登录、传统 View 页面、信息流、多类型 RecyclerView、手写分页、Retrofit/OkHttp、Room 缓存与离线回退、动态详情、评论/回复、Activity Result API 点赞一致性。
-- 第 3 周最终回归已完成：离线缓存、Room 迁移、点赞一致性、评论/回复、旋转与输入法适配均已验收。
-- 第 4 周已开始：已启用 DataBinding、RxJava 2、RxAndroid、Dagger 2；新增 Java 的 `main.discovery.DiscoveryFragment` 与“发现”底部导航入口。
-- 构建环境：AGP `8.13.1`、Gradle `8.13`、Kotlin `2.2.0`、KSP `2.2.0-2.0.2`。启用 DataBinding 后已执行 `assembleDebug` 并通过。
-- 遗留技术仅用于独立的发现/搜索业务包；主线 Kotlin + XML + ViewBinding + MVVM 代码不迁回 RxJava/DataBinding。
+- 六周核心路线已完成并验收：传统 XML/View 主线、Java 遗留搜索模块、三个自定义控件、事件分发、四大组件、HandlerThread、Messenger IPC、性能分析、测试与 Release 构建。
+- 主线信息流已从手写分页迁移到 Paging 3：`PagingDataAdapter + Room PagingSource + RemoteMediator + Retrofit`；Room 保存远端分页 Key，网络刷新失败时保留本地缓存并给予 UI 提示。
+- 第 4 周遗留模块已完成：Java + DataBinding + MVP + RxJava 2 + RxAndroid + Dagger 2，覆盖搜索防抖、调度、取消订阅、异常恢复与渐进式 Kotlin/MVVM 改造训练。
+- 第 5 周系统能力已完成：头像进度 View、FlowTagLayout、NineGridLayout、滑动冲突、前台上传 Service、动态广播、ContentProvider/FileProvider 与 Messenger 跨进程未读数实验。
+- 第 6 周已完成：LeakCanary 泄漏验证、Profiler/系统 Trace 性能分析、RecyclerView 绑定与九宫格优化、Room 类型转换单元测试、Room `2 → 3` 迁移 Instrumented Test、R8/资源压缩、签名 Release APK 运行验收。
+- 已完成项目 README 与简历项目描述。构建环境：AGP `8.13.1`、Gradle `8.13`、Kotlin `2.2.0`、KSP `2.2.0-2.0.2`。
+- 遗留技术始终限定在独立发现/搜索业务包；主线保持 Kotlin + XML + ViewBinding + MVVM，不迁回 RxJava/DataBinding。
 
 下一步：
 
-- 在 `com.mingzhiyuzi.awai.main.discovery` 创建 `DiscoveryTopic.java` 与 `DiscoverySearchContract.java`。
-- 实现 Java + DataBinding + MVP 的搜索页面基础结构，再接入 RxJava 2 搜索防抖、线程切换、取消订阅、乱序与错误恢复。
-- 在 Presenter/Repository 的依赖关系明确后接入 Dagger 2，之后训练真实遗留缺陷排查与渐进式 Kotlin/MVVM 改造。
-
+- 提交 README 和本进度更新。
+- 进入模拟面试与项目复盘：围绕 Paging 3、Room 迁移、RxJava 搜索、View 生命周期、Handler/IPC、性能与 R8 进行追问训练。
+- 根据真实投递和面试反馈做定向补强；新增功能必须服务于明确的岗位能力缺口，不再为了堆技术栈扩张。
 新对话开始时应先完整阅读本文件，然后从“当前进度与下一步”继续，不重复规划已经确定的路线。
