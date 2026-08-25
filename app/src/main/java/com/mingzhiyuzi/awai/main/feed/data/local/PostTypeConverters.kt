@@ -25,6 +25,9 @@ class PostTypeConverters {
 
     private val gson = Gson()
 
+    private val imageUrlsType =
+        object : TypeToken<List<String>>() {}.type
+
     @TypeConverter
     fun imageUrlsToJson(imageUrls: List<String>): String {
         return gson.toJson(imageUrls)
@@ -32,8 +35,11 @@ class PostTypeConverters {
 
     @TypeConverter
     fun jsonToImageUrls(json: String): List<String> {
-        val type = object : TypeToken<List<String>>() {}.type
-        return gson.fromJson(json, type)
+        return runCatching {
+            gson.fromJson<List<String>>(
+                json,
+                imageUrlsType
+            )
+        }.getOrNull().orEmpty()
     }
-
 }
