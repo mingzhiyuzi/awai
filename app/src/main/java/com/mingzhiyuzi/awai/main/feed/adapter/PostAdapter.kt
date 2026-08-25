@@ -77,17 +77,17 @@ class PostAdapter(
         return when (viewType) {
             VIEW_POST_TEXT -> {
                 val binding = ItemPostTextBinding.inflate(inflater, parent, false)
-                TextPostViewHolder(binding, onLikeClick)
+                TextPostViewHolder(binding, onPostClick, onLikeClick)
             }
 
             VIEW_POST_SINGLE_IMAGE -> {
                 val binding = ItemPostSingleImageBinding.inflate(inflater, parent, false)
-                SingleImagePostViewHolder(binding, onLikeClick)
+                SingleImagePostViewHolder(binding, onPostClick, onLikeClick)
             }
 
             VIEW_POST_IMAGE_GRID -> {
                 val binding = ItemPostImageGridBinding.inflate(inflater, parent, false)
-                ImageGridPostViewHolder(binding, onLikeClick, onImageClick)
+                ImageGridPostViewHolder(binding, onPostClick, onLikeClick, onImageClick)
             }
 
             else -> throw IllegalArgumentException("Unknown viewType type $viewType")
@@ -100,10 +100,6 @@ class PostAdapter(
     ) {
         Log.d(TAG, "full bind: ${getItem(position).id}")
         val post = getItem(position)
-
-        holder.itemView.setOnClickListener {
-            onPostClick(post.id)
-        }
 
         when (holder) {
             is TextPostViewHolder -> holder.bind(post)
@@ -173,9 +169,23 @@ class PostAdapter(
     // region viewHolder
     private class TextPostViewHolder(
         private val binding: ItemPostTextBinding,
+        private val onPostClick: (postId: Int) -> Unit,
         private val onLikeClick: (postId: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+
+        private var boundPostId: Int? = null
+        init {
+            binding.likeButton.setOnClickListener {
+                boundPostId?.let(onLikeClick)
+            }
+            binding.root.setOnClickListener {
+                boundPostId?.let(onPostClick)
+            }
+        }
+
         fun bind(post: Post) {
+
+            boundPostId = post.id
 
             Glide.with(binding.avatarImage)
                 .load(post.author.avatarUrl)
@@ -190,9 +200,6 @@ class PostAdapter(
 
             bindLike(post.isLiked, post.likeCount)
 
-            binding.likeButton.setOnClickListener {
-                onLikeClick(post.id)
-            }
         }
 
         fun bindLike(
@@ -217,10 +224,23 @@ class PostAdapter(
 
     private class SingleImagePostViewHolder(
         private val binding: ItemPostSingleImageBinding,
+        private val onPostClick: (postId: Int) -> Unit,
         private val onLikeClick: (postId: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+
+        private var boundPostId: Int? = null
+        init {
+            binding.likeButton.setOnClickListener {
+                boundPostId?.let(onLikeClick)
+            }
+            binding.root.setOnClickListener {
+                boundPostId?.let(onPostClick)
+            }
+        }
+
         fun bind(post: Post) {
 
+            boundPostId = post.id
             Glide.with(binding.avatarImage)
                 .load(post.author.avatarUrl)
                 .placeholder(R.mipmap.ic_launcher)
@@ -242,9 +262,6 @@ class PostAdapter(
 
             bindLike(post.isLiked, post.likeCount)
 
-            binding.likeButton.setOnClickListener {
-                onLikeClick(post.id)
-            }
         }
 
         fun bindLike(
@@ -268,11 +285,28 @@ class PostAdapter(
 
     private class ImageGridPostViewHolder(
         private val binding: ItemPostImageGridBinding,
+        private val onPostClick: (postId: Int) -> Unit,
         private val onLikeClick: (postId: Int) -> Unit,
         private val onImageClick: (postId:Int, index: Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+        private var boundPostId: Int? = null
+        init {
+            binding.likeButton.setOnClickListener {
+                boundPostId?.let(onLikeClick)
+            }
+            binding.root.setOnClickListener {
+                boundPostId?.let(onPostClick)
+            }
+            binding.postImageGrid.setOnImageClickListener { imageIndex ->
+                boundPostId?.let { postId ->
+                    onImageClick(postId, imageIndex)
+                }
+            }
+        }
+
         fun bind(post: Post) {
 
+            boundPostId = post.id
             Glide.with(binding.avatarImage)
                 .load(post.author.avatarUrl)
                 .placeholder(R.mipmap.ic_launcher)
@@ -284,15 +318,10 @@ class PostAdapter(
             binding.createdAtText.text = PostTimeFormatter.format(post.createdAtMillis)
             binding.postContentText.text = post.content
 
-            binding.postImageGrid.setImageUrls(post.imageUrls) { index ->
-                onImageClick(post.id, index)
-            }
+            binding.postImageGrid.setImageUrls(post.imageUrls)
 
             bindLike(post.isLiked, post.likeCount)
 
-            binding.likeButton.setOnClickListener {
-                onLikeClick(post.id)
-            }
         }
 
         fun bindLike(

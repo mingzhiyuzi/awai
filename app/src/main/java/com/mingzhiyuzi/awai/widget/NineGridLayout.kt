@@ -32,6 +32,8 @@ class NineGridLayout @JvmOverloads constructor(
     // 当前布局的列数
     private var columnCount: Int = 0
 
+    private var onImageClickListener: ((Int) -> Unit)? = null
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val displayCount = childCount.coerceIn(0, MAX_IMAGE_COUNT)
 
@@ -141,6 +143,14 @@ class NineGridLayout @JvmOverloads constructor(
     private fun createImageView(): AppCompatImageView {
         return AppCompatImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
+
+            setOnClickListener { view ->
+                val imageIndex = this@NineGridLayout.indexOfChild(view)
+
+                if (imageIndex != -1) {
+                    onImageClickListener?.invoke(imageIndex)
+                }
+            }
         }
     }
 
@@ -163,10 +173,12 @@ class NineGridLayout @JvmOverloads constructor(
      * 更快释放图片资源，
      * 避免图片错位和潜在内存问题。
      */
-    private fun updateChildCount(targetCount: Int) {
+    private fun updateChildCount(targetCount: Int): Boolean {
+        var childCountChanged = false
 
         while (childCount < targetCount) {
             addView(createImageView())
+            childCountChanged = true
         }
 
         while (childCount > targetCount) {
@@ -175,19 +187,20 @@ class NineGridLayout @JvmOverloads constructor(
 
             Glide.with(imageView).clear(imageView)
             removeViewAt(lastIndex)
+            childCountChanged = true
         }
 
+        return childCountChanged
     }
 
     // 对外提供设置图片方法
     fun setImageUrls(
-        imageUrls: List<String>,
-        onImageClick: (imageIndex: Int) -> Unit
+        imageUrls: List<String>
     ) {
         val displayUrls = imageUrls.take(MAX_IMAGE_COUNT)
 
         // 先保证view数量和图片数量一致
-        updateChildCount(displayUrls.size)
+        val childCountChanged = updateChildCount(displayUrls.size)
 
         // 再设置图片
         for (index in 0 until displayUrls.size) {
@@ -199,10 +212,6 @@ class NineGridLayout @JvmOverloads constructor(
                 .centerCrop()
                 .into(imageView)
 
-            imageView.setOnClickListener {
-                onImageClick(index)
-            }
-
             imageView.contentDescription =
                 context.getString(
                     R.string.post_image_position,
@@ -212,9 +221,17 @@ class NineGridLayout @JvmOverloads constructor(
         }
 
 
-        // 表示子 View 数量可能改变，需要重新执行
-        requestLayout()
+        // 子 View 数量变化可能影响尺寸与位置，需要重新测量和布局
+        if (childCountChanged) {
+            requestLayout()
+        }
 
+    }
+
+    fun setOnImageClickListener(
+        listener: ((Int) -> Unit)?
+    ) {
+        onImageClickListener = listener
     }
 
     /**
