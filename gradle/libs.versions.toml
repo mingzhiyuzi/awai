@@ -40,6 +40,8 @@ rxjava2 = "2.2.21"
 rxandroid2 = "2.1.1"
 # dagger
 dagger2 = "2.60.1"
+# leakcanary
+leakcanary = "2.14"
 
 
 [libraries]
@@ -93,6 +95,9 @@ dagger2 = { group = "com.google.dagger", name = "dagger", version.ref = "dagger2
 
 # dagger-compiler
 dagger-compiler = { group = "com.google.dagger", name = "dagger-compiler", version.ref = "dagger2" }
+
+# leakcanary
+leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

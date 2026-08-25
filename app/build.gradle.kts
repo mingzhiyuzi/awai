@@ -95,5 +95,6 @@ dependencies {
     // dagger
     implementation(libs.dagger2)
     annotationProcessor(libs.dagger.compiler)
-
+    // leakcanary
+    debugImplementation(libs.leakcanary.android)
 }
