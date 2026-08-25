@@ -12,15 +12,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.paging.CombinedLoadStates
+import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.mingzhiyuzi.awai.AwaiApplication
 import com.mingzhiyuzi.awai.R
 import com.mingzhiyuzi.awai.databinding.FragmentFeedBinding
-import com.mingzhiyuzi.awai.main.feed.adapter.PostAdapter
-import com.mingzhiyuzi.awai.main.feed.data.FeedRepository
+import com.mingzhiyuzi.awai.main.feed.adapter.FeedLoadStateAdapter
+import com.mingzhiyuzi.awai.main.feed.adapter.FeedPagingAdapter
 import com.mingzhiyuzi.awai.postdetail.PostDetailActivity
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /**
  * 动态页面
@@ -64,35 +70,12 @@ class FeedFragment : Fragment() {
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
-            if(result.resultCode == Activity.RESULT_OK) {
-
-                result.data?.let { data ->
-                    val postId = data.getIntExtra(
-                        PostDetailActivity.EXTRA_RESULT_POST_ID,
-                        -1
-                    )
-
-                    if(postId == -1) {
-                        return@let
-                    }
-
-                    feedViewModel.updatePostLike(
-                        postId = postId,
-                        isLiked = data.getBooleanExtra(
-                            PostDetailActivity.EXTRA_RESULT_IS_LIKED,
-                            false
-                        ),
-                        likeCount = data.getIntExtra(
-                            PostDetailActivity.EXTRA_RESULT_LIKE_COUNT,
-                            0
-                        )
-                    )
-                }
-
+            if (result.resultCode == Activity.RESULT_OK) {
+                Log.d(TAG, "详情页操作完成，Paging 将从 Room 自动更新")
             }
         }
 
-    private val postAdapter = PostAdapter(
+    private val feedPagingAdapter = FeedPagingAdapter(
         onPostClick = { postId ->
             postDetailLauncher.launch(
                 PostDetailActivity.createIntent(requireContext(), postId)
@@ -105,6 +88,18 @@ class FeedFragment : Fragment() {
             Toast.makeText(requireContext(), getString(R.string.post_image_clicked, postId, index+1), Toast.LENGTH_SHORT).show()
         }
     )
+
+    private val feedLoadStateAdapter = FeedLoadStateAdapter {
+        feedPagingAdapter.retry()
+    }
+
+    // 给分页列表（Paging 3）添加一个“加载更多”的尾部（Footer）
+    private val feedConcatAdapter =
+        feedPagingAdapter.withLoadStateFooter(
+            footer = feedLoadStateAdapter
+        )
+
+    private var hasShownRefreshCacheMessage = false
 
     /**
      * Fragment 生命周期
@@ -180,23 +175,28 @@ class FeedFragment : Fragment() {
 
     // region init
     private fun setUpObservers() {
-        feedViewModel.uiState.observe(viewLifecycleOwner) { state ->
-            renderState(state)
-        }
+        viewLifecycleOwner.lifecycleScope.launch {
 
-        feedViewModel.uiEvent.observe(viewLifecycleOwner) { event ->
-
-            val value = event.getValueIfNotHandled() ?: return@observe
-
-            when(value) {
-                FeedUiEvent.REFRESH_FAILED -> {
-                    showMessage(R.string.feed_refresh_failed)
+            /**
+             * repeatOnLifecycle(Lifecycle.State.STARTED) { ... }
+             * 作用：这是 生命周期的“开关”。它告诉协程：只有当生命周期状态 至少达到 STARTED（即页面可见，处于前台）时，
+             * 才执行并保留块内的代码；一旦状态低于 STARTED（比如滑到后台或销毁），立即挂起（暂停） 块内的所有协程。
+             *
+             * 意义：这是 节省资源 的关键。当你滑到其他页面时，列表的滚动和渲染会立刻停止，不会在后台白白消耗 CPU 和电量。
+             */
+            viewLifecycleOwner.repeatOnLifecycle(
+                Lifecycle.State.STARTED
+            ) {
+                launch {
+                    feedViewModel.pagedPosts.collectLatest { pagingData ->
+                        feedPagingAdapter.submitData(pagingData)
+                    }
                 }
-                FeedUiEvent.LOAD_MORE_FAILED -> {
-                    showMessage(R.string.feed_load_more_failed)
-                }
-                FeedUiEvent.SHOWING_CACHED_DATA -> {
-                    showMessage(R.string.feed_showing_cached_data)
+
+                launch {
+                    feedPagingAdapter.loadStateFlow.collectLatest { loadStates ->
+                        renderLoadState(loadStates)
+                    }
                 }
             }
 
@@ -204,86 +204,73 @@ class FeedFragment : Fragment() {
 
     }
 
-    private fun showMessage(messageRes: Int, duration: Int = Snackbar.LENGTH_SHORT) {
-
-        Snackbar.make(binding.root, messageRes, duration).show()
-
-    }
-
-    private fun renderState(state: FeedUiState) {
-        postAdapter.submitList(state.posts)
-
-        val isInitialError =
-            state.loadError == FeedLoadError.INITIAL &&
-                    state.posts.isEmpty()
-
-        val isEmpty =
-            !state.isInitialLoading &&
-                    state.loadError == null &&
-                    state.posts.isEmpty()
-
-        val hasContent = state.posts.isNotEmpty()
+    private fun renderLoadState(
+        loadStates: CombinedLoadStates
+    ) {
+        val refreshState = loadStates.refresh
+        val hasContent = feedPagingAdapter.itemCount > 0
 
         binding.initialLoadingProgress.isVisible =
-            state.isInitialLoading
+            refreshState is LoadState.Loading && !hasContent
 
         binding.feedInitialErrorLayout.isVisible =
-            isInitialError
+            refreshState is LoadState.Error && !hasContent
 
         binding.feedEmptyText.isVisible =
-            isEmpty
+            refreshState is LoadState.NotLoading &&
+                    !hasContent &&
+                    loadStates.append.endOfPaginationReached
 
-        binding.feedSwipeRefreshLayout.isVisible =
-            hasContent
+        binding.feedSwipeRefreshLayout.isVisible = hasContent
 
         binding.feedSwipeRefreshLayout.isRefreshing =
-            state.isRefreshing
+            refreshState is LoadState.Loading && hasContent
 
-        binding.loadMoreProgress.isVisible =
-            hasContent && state.isLoadingMore
+        when (refreshState) {
+            is LoadState.Loading -> {
+                hasShownRefreshCacheMessage = false
+            }
+
+            is LoadState.Error -> {
+                if (
+                    hasContent &&
+                    !hasShownRefreshCacheMessage
+                ) {
+                    hasShownRefreshCacheMessage = true
+
+                    Snackbar.make(
+                        binding.root,
+                        R.string.feed_refresh_failed_showing_cached_data,
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
+            else -> Unit
+        }
+
     }
+
 
     private fun setUpRefresh() {
         binding.feedSwipeRefreshLayout.setOnRefreshListener {
-            feedViewModel.refresh()
+            feedPagingAdapter.refresh()
         }
     }
 
     private fun setUpClicks() {
         binding.feedRetryButton.setOnClickListener {
-            feedViewModel.retry()
+            feedPagingAdapter.retry()
         }
     }
     // endregion
 
     // region recycleView
     private fun setUpRecyclerView() {
-        val layoutManager = LinearLayoutManager(requireContext())
-        binding.feedRecyclerView.layoutManager = layoutManager
-        binding.feedRecyclerView.adapter = postAdapter
-        binding.feedRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-                if (dy <= 0) {
-                    return
-                }
+        binding.feedRecyclerView.layoutManager =
+            LinearLayoutManager(requireContext())
 
-
-                val lastVisiblePosition =
-                    layoutManager.findLastVisibleItemPosition()
-
-                val itemCount = layoutManager.itemCount
-                val preloadThreshold = 1
-
-                if (
-                    itemCount > 0 &&
-                    lastVisiblePosition >= itemCount - 1 - preloadThreshold
-                ) {
-                    feedViewModel.loadMore()
-                }
-
-            }
-        })
+        binding.feedRecyclerView.adapter = feedConcatAdapter
     }
     // endregion
 

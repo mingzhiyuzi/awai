@@ -110,4 +110,8 @@
     <string name="ipc_unread_count">跨进程未读数：%1$d</string>
     <string name="request_ipc_unread_count">从同步进程读取未读数</string>
 
+    <string name="feed_refresh_failed_showing_cached_data">
+    刷新失败，当前展示本地缓存内容
+</string>
+
 </resources>

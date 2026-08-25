@@ -19,7 +19,7 @@ class AppContainer(
         context.applicationContext,
         AwaiDatabase::class.java,
         "awai.db"
-    ).addMigrations(AwaiDatabase.MIGRATION_1_2).build()
+    ).addMigrations(AwaiDatabase.MIGRATION_1_2, AwaiDatabase.MIGRATION_2_3).build()
 
     private val postDao = database.postDao()
     private val commentDao = database.commentDao()
@@ -36,7 +36,8 @@ class AppContainer(
     val feedRepository =
         FeedRepository(
             feedApi = feedApi,
-            postDao = postDao
+            postDao = postDao,
+            database = database
         )
 
     val commentRepository =

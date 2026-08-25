@@ -1,17 +1,52 @@
 package com.mingzhiyuzi.awai.main.feed.data
 
+import androidx.paging.ExperimentalPagingApi
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.map
+import com.mingzhiyuzi.awai.main.feed.data.local.AwaiDatabase
 import com.mingzhiyuzi.awai.main.feed.data.local.PostDao
-import com.mingzhiyuzi.awai.main.feed.data.local.toEntity
 import com.mingzhiyuzi.awai.main.feed.data.local.toPost
+import com.mingzhiyuzi.awai.main.feed.data.paging.FeedRemoteMediator
 import com.mingzhiyuzi.awai.main.feed.data.remote.FeedApi
-import com.mingzhiyuzi.awai.main.feed.data.remote.toPost
 import com.mingzhiyuzi.awai.model.Post
-import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class FeedRepository(
     private val feedApi: FeedApi,
-    private val postDao: PostDao
+    private val postDao: PostDao,
+    private val database: AwaiDatabase
 ) {
+
+    private companion object {
+        const val PAGING_PAGE_SIZE = 10
+        const val PREFETCH_DISTANCE = 3
+    }
+
+    @OptIn(ExperimentalPagingApi::class)
+    fun getPagedPosts(): Flow<PagingData<Post>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = PAGING_PAGE_SIZE,
+                initialLoadSize = PAGING_PAGE_SIZE,
+                prefetchDistance = PREFETCH_DISTANCE,
+                enablePlaceholders = false
+            ),
+            remoteMediator = FeedRemoteMediator(
+                feedApi = feedApi,
+                database = database
+            ),
+            pagingSourceFactory = {
+                postDao.getPagingSource()
+            }
+        ).flow.map { pagingData ->
+            pagingData.map { entity ->
+                entity.toPost()
+            }
+        }
+    }
 
     suspend fun getPostDetail(postId: Int): Post? {
         return postDao.getPostById(postId)?.toPost()
@@ -33,60 +68,5 @@ class FeedRepository(
         return updatedPostEntity.toPost()
     }
 
-    suspend fun loadPage(
-        page: Int,
-        pageSize: Int
-    ): FeedPage {
-
-        try {
-            val postDtos = feedApi.getPosts(page, pageSize)
-
-            val posts = postDtos.map { it.toPost() }
-
-            val postEntities =
-                posts.mapIndexed { index, post ->
-                    val feedOrder =
-                        (page - 1) * pageSize + index
-
-                    post.toEntity(feedOrder)
-                }
-
-            if (page == 1) {
-                postDao.replaceAllPosts(postEntities)
-            } else {
-                postDao.insertPosts(postEntities)
-            }
-
-            return FeedPage(
-                posts = posts,
-                hasMore = postDtos.size == pageSize,
-                source = FeedDataSource.NETWORK
-            )
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (exception: Exception) {
-            if (page != 1) {
-                throw exception
-            }
-
-            val cachedPosts =
-                postDao.getAllPosts()
-                    .map { entity ->
-                        entity.toPost()
-                    }
-
-            if (cachedPosts.isEmpty()) {
-                throw exception
-            }
-
-            return FeedPage(
-                posts = cachedPosts,
-                hasMore = false,
-                source = FeedDataSource.CACHE
-            )
-        }
-
-
-    }
 
 }
